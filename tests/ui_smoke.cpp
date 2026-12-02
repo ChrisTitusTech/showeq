@@ -6,6 +6,8 @@
 #include <QDockWidget>
 #include <QFile>
 #include <QLabel>
+#include <QPushButton>
+#include "mapicondialog.h"
 #include <pcap/pcap.h>
 #include <cstdio>
 
@@ -20,6 +22,12 @@ static void scheduleChecks()
     {
       if (!QMetaObject::invokeMethod(mainWindow, slot, Qt::DirectConnection)) std::exit(11);
     }
+    MapIconDialog iconDialog(mainWindow);
+    iconDialog.show();
+    auto* closeButton = iconDialog.findChild<QPushButton*>("m_close");
+    if (!closeButton) std::exit(18);
+    closeButton->click();
+    if (iconDialog.isVisible()) std::exit(19);
     int visible = 0;
     for (auto* dock : mainWindow->findChildren<QDockWidget*>())
       if ((dock->objectName() == "Experience" || dock->objectName() == "Combat") && dock->isVisible())

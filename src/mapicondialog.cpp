@@ -27,9 +27,22 @@
 #include <QColorDialog>
 
 MapIconDialog::MapIconDialog(QWidget* parent):
-    QDialog(parent)
+    QDialog(parent), m_mapIcons(nullptr), m_currentMapIconType(tIconTypeDrop)
 {
     setupUi(this);
+    // Custom slots belong to this subclass, not the generated QDialog form.
+    connect(m_apply, &QPushButton::clicked, this, &MapIconDialog::apply);
+    connect(m_revert, &QPushButton::clicked, this, &MapIconDialog::revert);
+    connect(m_close, &QPushButton::clicked, this, &MapIconDialog::close);
+    connect(m_mapIconCombo, &QComboBox::activated, this, &MapIconDialog::mapIconCombo_activated);
+    connect(m_imagePenColor, &QPushButton::clicked, this, &MapIconDialog::imagePenColor_clicked);
+    connect(m_imageBrushColor, &QPushButton::clicked, this, &MapIconDialog::imageBrushColor_clicked);
+    connect(m_highlightPenColor, &QPushButton::clicked, this, &MapIconDialog::highlightPenColor_clicked);
+    connect(m_highlightBrushColor, &QPushButton::clicked, this, &MapIconDialog::highlightBrushColor_clicked);
+    connect(m_line0PenColor, &QPushButton::clicked, this, &MapIconDialog::line0PenColor_clicked);
+    connect(m_line1PenColor, &QPushButton::clicked, this, &MapIconDialog::line1PenColor_clicked);
+    connect(m_line2PenColor, &QPushButton::clicked, this, &MapIconDialog::line2PenColor_clicked);
+    connect(m_walkPathPenColor, &QPushButton::clicked, this, &MapIconDialog::walkPathPenColor_clicked);
     init();
 }
 

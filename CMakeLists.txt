@@ -5,10 +5,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets Xml Concurrent)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Widgets Concurrent)
 include(CTest)
 option(SHOWEQ_BUILD_PACKET_CLIENT "Build the legacy packet-capture application" OFF)
 if(SHOWEQ_BUILD_PACKET_CLIENT)
+find_package(Qt6 REQUIRED COMPONENTS Xml)
 find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(PkgConfig REQUIRED)
@@ -83,7 +84,8 @@ add_library(showeq_runtime STATIC
   src/xmlpreferences.cpp
   src/zonemgr.cpp
 )
-target_include_directories(showeq_runtime PUBLIC ${CMAKE_CURRENT_BINARY_DIR} src)
+target_include_directories(showeq_runtime PUBLIC ${CMAKE_CURRENT_BINARY_DIR} src
+  ${CMAKE_CURRENT_BINARY_DIR}/showeq_runtime_autogen/include)
 target_compile_definitions(showeq_runtime PUBLIC PKGDATADIR="${CMAKE_INSTALL_FULL_DATADIR}/showeq/" DISPLAY_ICONS=1 ICON_DIR="/eq-icons/")
 target_link_libraries(showeq_runtime PUBLIC Qt6::Widgets Qt6::Xml Threads::Threads ZLIB::ZLIB PkgConfig::PCAP)
 add_executable(showeq src/main.cpp)
