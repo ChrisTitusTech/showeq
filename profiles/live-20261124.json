@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "name": "EverQuest Live - Nov 24 2026 11:49:18 (64-bit)",
+  "build_date": "Nov 24 2026",
+  "build_time": "11:49:18",
+  "provenance": "Read-only field layout verified against local Proton clients. Address/layout references: eqlib e182ce65875a4266ae9b25cec40eda2fd4ca7d08, offsets/eqgame.h, game/PlayerClient.h and game/EverQuest.h. All globals are RVAs, not absolute virtual addresses.",
+  "globals": {
+    "build_date": "0x9A8BD0",
+    "build_time": "0x9A8BC0",
+    "local_player": "0xECC0C8",
+    "spawn_manager": "0xF4AEA0",
+    "target": "0xECC170",
+    "zone": "0xED3DC4",
+    "first_spawn": "0x10"
+  },
+  "spawn": {
+    "next": "0x10",
+    "id": "0x168",
+    "name": "0xB4",
+    "display_name": "0xF4",
+    "type": "0x135",
+    "level": "0x58D",
+    "x": "0x78",
+    "y": "0x74",
+    "z": "0x7C",
+    "heading": "0x90",
+    "hp": "0x500",
+    "max_hp": "0x598",
+    "owner": "0x5E8",
+    "targetable": "0x18C"
+  }
+}

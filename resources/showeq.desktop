@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=ShowEQ
+Name=ShowEQ Packet Capture
 Comment=EverQuest packet capture and zone maps
 Exec=showeq
 Icon=applications-games

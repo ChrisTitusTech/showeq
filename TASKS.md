@@ -26,3 +26,54 @@ Rollback: retain the existing Qt 5 executable before installation; keep user pre
 - CI configuration was added but remote CI has not run; no push was requested.
 - Some legacy code still emits Qt deprecation/compiler warnings. They are not
   suppressed; a broader decoder and persistence audit is outside this Qt port.
+
+# Native memory client
+
+The user selected direct process memory over an MQ bridge and requested a
+1024x600 map-only window with search and configuration in the top menus.
+
+- [x] Verify read-only access to existing Proton/Wine EQ processes.
+- [x] Validate a build-specific offset profile against all four live clients.
+- [x] Implement bounded spawn-list traversal and reject mismatched builds,
+  invalid pointers, partial reads, cycles and changed-zone snapshots.
+- [x] Implement an asynchronous native map viewer with character switching,
+  top-menu search and filters, map configuration, and no permanent side panels.
+- [x] Test backend failures and the compact GUI with synthetic process memory.
+- [x] Complete live menu/character-switch checks, install, and record evidence.
+
+Acceptance: 1024x600 window, current player/target/spawns and map data from
+live process memory, no MQ calls/game commands, no network capture privileges,
+no game suspension/restart, passing tests and clean Git diff. Live direct-memory
+reads can populate the map mid-session, so zoning is no longer required.
+
+## Memory client validation evidence
+
+- Memory-only build: clean compile with -Wall/-Wextra/-Wpedantic; three CTest
+  groups passed, including the synthetic memory and compact GUI test suite.
+- Combined packet + memory build: seven CTest groups passed.
+- Installed native client successfully read Dantea, Tums, Mildgyth and Zeakus
+  from the existing Proton processes in eastwastestwo without zoning or MQ.
+- Visually checked 1024x600 map rendering, the Characters menu and switching
+  from Dantea to Tums. Menus and status line fit the requested resolution.
+- Reconciled the user's EWQStep report against live memory: the entries are
+  untargetable aura/controller entities. Added default filtering with an
+  explicit View override; verified 307 visible / 364 raw entries at that point.
+- Installed showeq-live and its exact-build profile and launcher under
+  ~/.local. It runs on dwm tag 2 with no file capabilities. The packet app
+  remains available separately. No game commands, writes, suspension, MQ
+  integration, process restarts or host permission changes were used.
+- Remote CI remains unrun because publication was not requested.
+
+## View preferences
+
+- [x] Persist follow-player, zoom, pan/zone, character selection, search and
+  visibility settings automatically and through Save settings now.
+- [x] Add restart regression tests for wheel zoom, follow off, panned center,
+  spawn-name labels, selected character and zoom retained across zone changes.
+- [x] Preserve the current running viewer's settings during the first upgrade
+  and verify the installed application's restored state.
+
+- Verified the installed viewer restored the exact latest running preferences:
+  follow enabled, zoom 0.40509259259259267, names enabled, Pet/Other and
+  untargetable entities disabled, and Dantea selected. The settings are stored
+  under ~/.config/ShowEQ/showeq-live.conf; runtime preferences are not committed.

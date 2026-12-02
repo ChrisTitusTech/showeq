@@ -1,10 +1,14 @@
-ShowEQ - Qt 6 build
-==================
+ShowEQ Live - native Linux memory map
+====================================
 
-The maintained desktop build uses Qt 6, C++17, CMake and libpcap.
-See MODERNIZATION.md for build, tests, installation, data setup, capture
-permissions, and troubleshooting. The historical Autotools and Qt 4/5
-instructions below are retained as reference; use CMake for this version.
+The default application is now showeq-live: a compact 1024x600 map viewer
+for local Proton/Wine EverQuest clients. It reads EQ process memory directly
+with version-checked offset profiles. It does not require MQ or packet capture.
+Character selection, search, filters, and configuration are in the top menus.
+
+See MEMORY_CLIENT.md for build/install commands, controls, offsets, and tests.
+The previous packet-based app is retained as an optional build target; see
+MODERNIZATION.md for that mode. Historical instructions below are reference.
 
 ShowEQ v5.x
 -----------

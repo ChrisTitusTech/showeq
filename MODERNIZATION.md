@@ -1,4 +1,6 @@
-# Building and running ShowEQ
+# Building and running the packet-capture client
+
+For the new default memory-map client, see MEMORY_CLIENT.md.
 
 ## Requirements and build
 
@@ -6,7 +8,7 @@ On Fedora:
 
 ```sh
 sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel libpcap-devel zlib-devel pkgconf-pkg-config
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DSHOWEQ_BUILD_PACKET_CLIENT=ON
 cmake --build build --parallel 8
 ctest --test-dir build --output-on-failure
 cmake --install build

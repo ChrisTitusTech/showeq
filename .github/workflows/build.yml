@@ -3,12 +3,15 @@ on: [push, pull_request]
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        packet-client: ["ON", "OFF"]
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build qt6-base-dev libpcap-dev zlib1g-dev
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSHOWEQ_BUILD_PACKET_CLIENT=${{ matrix.packet-client }}
       - name: Build
         run: cmake --build build --parallel 2
       - name: Test

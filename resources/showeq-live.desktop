@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ShowEQ Live
+Comment=Read-only EQ memory map for Proton and Wine
+Exec=showeq-live
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupWMClass=showeq-live
