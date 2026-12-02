@@ -461,4 +461,3 @@ const QString PacketCaptureThread::getFilter()
 {
   return m_pcapFilter;
 }
-

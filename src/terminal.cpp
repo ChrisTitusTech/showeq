@@ -228,8 +228,3 @@ void Terminal::newMessage(const MessageEntry& message)
   fputc('\n', stdout);
   fflush (stdout);
 }
-
-#ifndef QMAKEBUILD
-#include "terminal.moc"
-#endif
-

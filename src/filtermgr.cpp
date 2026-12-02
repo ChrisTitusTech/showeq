@@ -32,7 +32,7 @@
 
 #include <cerrno>
 
-#include <QRegExp>
+
 #include <QString>
 #include <QFileInfo>
 
@@ -328,8 +328,3 @@ void FilterMgr::runtimeFilterCommit(uint8_t type)
   // notify that the runtime filters have changed
   emit runtimeFiltersChanged(type);
 }
-
-#ifndef QMAKEBUILD
-#include "filtermgr.moc"
-#endif
-

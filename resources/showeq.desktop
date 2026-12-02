@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ShowEQ
+Comment=EverQuest packet capture and zone maps
+Exec=showeq
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupWMClass=showeq

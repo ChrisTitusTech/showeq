@@ -29,7 +29,7 @@
 #include <cstdio>
 
 #include <QString>
-#include <QRegExp>
+
 #include <QApplication>
 
 FilterNotifications::FilterNotifications(QObject* parent, const char* name)
@@ -142,8 +142,8 @@ void FilterNotifications::executeCommand(const Item* item,
   // time to cook the command line
   QString command = rawCommand;
 
-  QRegExp nameExp("%n");
-  QRegExp cueExp("%c");
+  QString nameExp("%n");
+  QString cueExp("%c");
   
   // get the name, and replace all occurrances of %n with the name
   QString name = item->transformedName();
@@ -155,12 +155,3 @@ void FilterNotifications::executeCommand(const Item* item,
   // fire off the command
   system (command.toLatin1().data());
 }
-
-#ifndef QMAKEBUILD
-#include "filternotifications.moc"
-#endif
-
-
-
-
-

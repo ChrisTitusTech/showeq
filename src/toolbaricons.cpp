@@ -80,4 +80,3 @@ QPixmap ToolbarIcons::FileSave()
 {
     return QPixmap(filesave);
 }
-

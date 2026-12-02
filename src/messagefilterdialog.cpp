@@ -28,7 +28,7 @@
 #include <cstdio>
 
 #include <QString>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QLayout>
 #include <QGroupBox>
 #include <QLabel>
@@ -241,7 +241,7 @@ void MessageFilterDialog::addFilter()
   }
 
   // create a message filter object
-  MessageFilter newFilter(m_name->text(), types, QRegExp(m_pattern->text()));
+  MessageFilter newFilter(m_name->text(), types, QRegularExpression(m_pattern->text()));
 
   // if this isn't a valid filter, don't create it
   if (!newFilter.valid())
@@ -470,7 +470,7 @@ void MessageFilterDialog::checkState()
     // buttons should only be enabled for valid message filter content
     if (!m_name->text().isEmpty() &&
 	!m_pattern->text().isEmpty() &&
-	QRegExp(m_pattern->text()).isValid())
+	QRegularExpression(m_pattern->text()).isValid())
     {
       // iterate over all the message types
       int numRows = m_messageTypes->count();
@@ -528,7 +528,3 @@ void MessageFilterDialog::checkState()
   // only enable delete if editing an existing filter
   m_delete->setEnabled(m_currentFilter != 0);
 }
-
-#ifndef QMAKEBUILD
-#include "messagefilterdialog.moc"
-#endif

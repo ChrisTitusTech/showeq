@@ -38,7 +38,7 @@
 #if (QT_VERSION >= QT_VERSION_CHECK(5,5,0))
 #include <QRegularExpression>
 #else
-#include <QRegExp>
+
 #endif
 
 #include <map>

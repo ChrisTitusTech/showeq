@@ -198,6 +198,21 @@ int main (int argc, char **argv)
     }
 #endif
 
+   // Help and version must work without a display, installation, or capture access.
+   if (argc == 2)
+   {
+     if (!strcmp(argv[1], "--help") || !strcmp(argv[1], "-h"))
+     {
+       displayOptions(argv[0]);
+       return EXIT_SUCCESS;
+     }
+     if (!strcmp(argv[1], "--version") || !strcmp(argv[1], "-V"))
+     {
+       displayVersion();
+       return EXIT_SUCCESS;
+     }
+   }
+
    /* Create application instance */
 #if QT_VERSION >= 0x050000
    QApplication::setSetuidAllowed(true);
@@ -907,4 +922,3 @@ void displayOptions(const char* progName)
   printf ("                                        player state, and spawns   \n");
   printf ("                                        from a previous session    \n");
 }
-

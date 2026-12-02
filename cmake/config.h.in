@@ -1,0 +1,10 @@
+#pragma once
+#define PACKAGE "showeq"
+#define VERSION "@PROJECT_VERSION@"
+#define PACKAGE_VERSION "@PROJECT_VERSION@"
+#define SOURCE_VERSION "@SOURCE_VERSION@"
+#define HAVE_UNISTD_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_DEQUE 1

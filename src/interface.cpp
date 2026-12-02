@@ -91,10 +91,9 @@
 #include <QColorDialog>
 #include <QMenu>
 #include <QWidgetAction>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QStyleFactory>
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -227,7 +226,8 @@ EQInterface::EQInterface(DataLocationMgr* dlm,
    fileInfo2 = m_dataLocationMgr->findExistingFile(".", fileName2);
 
    QString net_device = pSEQPrefs->getPrefString("Device", section, "eth0");
-   if (!m_deviceList.contains(net_device))
+   if (pSEQPrefs->getPrefInt("Playback", "VPacket", PLAYBACK_OFF) == PLAYBACK_OFF &&
+       !m_deviceList.contains(net_device))
    {
        QString selected = promptForNetDevice();
 
@@ -385,10 +385,11 @@ EQInterface::EQInterface(DataLocationMgr* dlm,
    Qt::DockWidgetArea edge = (Qt::DockWidgetArea)pSEQPrefs->getPrefInt("Dock",
            m_expWindow->preferenceName(), Qt::LeftDockWidgetArea);
    addDockWidget(edge, m_expWindow);
-   m_expWindow->setFloating(true);
+   m_expWindow->hide();
 
    if (pSEQPrefs->getPrefBool("ShowExpWindow", section, false))
    {
+     m_expWindow->setFloating(true);
      m_expWindow->show();
      insertWindowMenu(m_expWindow);
    }
@@ -407,10 +408,11 @@ EQInterface::EQInterface(DataLocationMgr* dlm,
    edge = (Qt::DockWidgetArea)pSEQPrefs->getPrefInt("Dock",
            m_combatWindow->preferenceName(), Qt::LeftDockWidgetArea);
    addDockWidget(edge, m_combatWindow);
-   m_combatWindow->setFloating(true);
+   m_combatWindow->hide();
 
    if (pSEQPrefs->getPrefBool("ShowCombatWindow", section, false))
    {
+     m_combatWindow->setFloating(true);
      m_combatWindow->show();
      insertWindowMenu(m_combatWindow);
    }
@@ -1109,15 +1111,15 @@ EQInterface::EQInterface(DataLocationMgr* dlm,
    bool usePos = pSEQPrefs->getPrefBool("UseWindowPos", section, true);
    if (usePos)
    {
-       if (!restoreGeometry(QByteArray::fromBase64(dockPrefsGeometry.toLatin1())))
+       if (!dockPrefsGeometry.isEmpty() && !restoreGeometry(QByteArray::fromBase64(dockPrefsGeometry.toLatin1())))
            seqWarn("Could not restore dock/window geometry.  Rearrange windows "
                    "as desired and then re-save preferences");
        else
            // work around QTBUG-46620
            if (isMaximized())
-               setGeometry(QApplication::desktop()->availableGeometry(this));
+               setGeometry(screen()->availableGeometry());
 
-       if (!restoreState(QByteArray::fromBase64(dockPrefsState.toLatin1())))
+       if (!dockPrefsState.isEmpty() && !restoreState(QByteArray::fromBase64(dockPrefsState.toLatin1())))
            seqWarn("Could not restore dock/window state.  Rearrange windows as"
                    " desired and then re-save prefrences");
    }
@@ -2639,7 +2641,7 @@ void EQInterface::createStatusBar() {
    //Zone widget
      m_stsbarZone = new QLabel(statusBar());
      m_stsbarZone->setObjectName("Zone");
-     m_stsbarZone->setText("Zone: [unknown]");
+     m_stsbarZone->setText("Zone: waiting for EQ zone transition");
      statusBar()->addWidget(m_stsbarZone, 2);
 
    //Mobs widget
@@ -4169,7 +4171,8 @@ void EQInterface::toggle_view_ExpWindow ()
 {
     if (!m_expWindow->isVisible())
     {
-       m_expWindow->show();
+       m_expWindow->setFloating(true);
+     m_expWindow->show();
        insertWindowMenu(m_expWindow);
     }
     else
@@ -4186,6 +4189,7 @@ void EQInterface::toggle_view_CombatWindow (void)
 {
   if (!m_combatWindow->isVisible())
   {
+    m_combatWindow->setFloating(true);
     m_combatWindow->show();
     insertWindowMenu(m_combatWindow);
   }
@@ -6606,8 +6610,3 @@ void EQInterface::contextMenuEvent(QContextMenuEvent* event)
 {
     event->ignore();
 }
-
-#ifndef QMAKEBUILD
-#include "interface.moc"
-#endif
-

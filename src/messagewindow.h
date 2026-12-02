@@ -28,7 +28,7 @@
 #include <cstdint>
 
 #include <QTextEdit>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QDialog>
 #include <QLabel>
 #include <QMouseEvent>
@@ -224,7 +224,7 @@ class MessageWindow : public SEQWindow
   QString m_dateTimeFormat;
   QString m_eqDateTimeFormat;
   MessageTypeStyle* m_typeStyles;
-  QRegExp m_itemPattern;
+  QRegularExpression m_itemPattern;
   bool m_lockedText;
   bool m_displayType;
   bool m_displayDateTime;

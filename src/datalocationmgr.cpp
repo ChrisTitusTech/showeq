@@ -28,7 +28,7 @@
 
 #include <QDir>
 #include <QFileInfo>
-#include <QRegExp>
+
 
 DataLocationMgr::DataLocationMgr(const QString& homeSubDir)
 {
@@ -138,7 +138,7 @@ QFileInfo DataLocationMgr::findFile(const QDir& dir, const QString& filename,
   if (!caseSensitive)
   {
     // create a case insensitive regex
-    QRegExp regex(filename, Qt::CaseInsensitive);
+
 
     // construct the filterspec to choose only the files with matching access
     QDir::Filters filterSpec;
@@ -159,7 +159,7 @@ QFileInfo DataLocationMgr::findFile(const QDir& dir, const QString& filename,
       {
           fi = it.next();
 	// if found a match, then return it.
-	if (regex.exactMatch(fi.fileName()))
+	if (fi.fileName().compare(filename, Qt::CaseInsensitive) == 0)
 	  return fi;
       }
     }

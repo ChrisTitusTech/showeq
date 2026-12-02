@@ -52,6 +52,9 @@
 #include <QApplication>
 #include <QPainter>
 #include <QPixmap>
+#include <QScreen>
+#include <QActionGroup>
+#include <QLocale>
 #include <QFont>
 #include <QFileDialog>
 #include <QEvent>
@@ -85,7 +88,6 @@
 #include <QTextStream>
 #include <QMouseEvent>
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -236,11 +238,12 @@ void MapLabel::popup(const QPoint& pos)
   // borrowed from QPopupMenu::popup()
 
   // get info about the widget and its environment
-  QWidget *desktop = (QWidget*)QApplication::desktop();
-  int sw = desktop->width();                  // screen width
-  int sh = desktop->height();                 // screen height
-  int sx = desktop->x();                      // screen pos
-  int sy = desktop->y();
+  QScreen *popupScreen = QGuiApplication::screenAt(pos);
+  const QRect bounds = (popupScreen ? popupScreen : screen())->availableGeometry();
+  int sw = bounds.right() + 1;                  // screen width
+  int sh = bounds.bottom() + 1;                 // screen height
+  int sx = bounds.x();                      // screen pos
+  int sy = bounds.y();
   int x  = pos.x();
   int y  = pos.y();
   int w  = width();
@@ -2006,7 +2009,7 @@ void Map::mouseDoubleClickEvent(QMouseEvent * me)
 #ifdef DEBUGMAP
   qDebug ("mouseDoubleClickEvent()");
 #endif /* DEBUGMAP */
-  if (me->button () == Qt::MidButton)
+  if (me->button () == Qt::MiddleButton)
     viewTarget();
 }
 
@@ -2015,7 +2018,7 @@ void Map::mouseReleaseEvent(QMouseEvent* me)
 #ifdef DEBUGMAP
   qDebug ("mouseReleaseEvent()");
 #endif /* DEBUGMAP */
-  if (me->button() == Qt::MidButton)
+  if (me->button() == Qt::MiddleButton)
     m_mapPanning = false;
 }
 
@@ -2034,13 +2037,13 @@ void Map::mousePressEvent(QMouseEvent* me)
     if(f) 
     {
       fprintf (f,"%f, %f\n",
-           (m_param.screenCenterX() - me->x()) * m_param.ratioX(),
-           (m_param.screenCenterY() - me->y()) * m_param.ratioY());
+           (m_param.screenCenterX() - me->position().x()) * m_param.ratioX(),
+           (m_param.screenCenterY() - me->position().y()) * m_param.ratioY());
       fclose(f);
     }
 #endif /* DEBUGMAP */
   }
-  else if (me->button () == Qt::MidButton) 
+  else if (me->button () == Qt::MiddleButton)
   {
     m_mapPanning = true;
     m_mapPanX     = me->x ();
@@ -3395,7 +3398,9 @@ void Map::paintMap (QPainter * p)
   QTime drawTime;
 
   // get the current time
-  drawTime.start();
+  drawTime = QTime::currentTime();
+  QElapsedTimer paintTimer;
+  paintTimer.start();
 
   EQPoint playerPos;
 
@@ -3489,7 +3494,7 @@ void Map::paintMap (QPainter * p)
   m_paintCount++;
 
   // get paint time
-  int paintTime = drawTime.elapsed();
+  int paintTime = paintTimer.elapsed();
   
   // add paint time to sum
   m_paintTimeSum += paintTime;
@@ -4347,8 +4352,8 @@ void Map::mouseMoveEvent( QMouseEvent* event )
       refreshMap();
   }
   
-  emit mouseLocation(m_param.invertXOffset(event->x()),
-             m_param.invertYOffset(event->y()));
+  emit mouseLocation(m_param.invertXOffset(event->position().x()),
+             m_param.invertYOffset(event->position().y()));
   
   if ( !m_showTooltips)
   {
@@ -4391,12 +4396,12 @@ void Map::mouseMoveEvent( QMouseEvent* event )
     // construct and set the spawned string
     QString spawned;
     QDateTime dateTime;
-    dateTime.setTime_t(sp->spawnTime());
+    dateTime.setSecsSinceEpoch(sp->spawnTime());
     QDate createDate = dateTime.date();
 
     // spawn time
     if ( createDate != QDate::currentDate() )
-      spawned = createDate.shortDayName( createDate.dayOfWeek() ) + " ";
+      spawned = QLocale().dayName(createDate.dayOfWeek(), QLocale::ShortFormat) + " ";
     
     spawned += dateTime.time().toString();
     
@@ -4863,7 +4868,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_topControlBox = new QWidget(this);
   QHBoxLayout* topControlBoxLayout = new QHBoxLayout(m_topControlBox);
   topControlBoxLayout->setSpacing(1);
-  topControlBoxLayout->setMargin(0);
+  topControlBoxLayout->setContentsMargins(0, 0, 0, 0);
   m_topControlBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   tmpPrefString = "ShowTopControlBox";
   if (!pSEQPrefs->getPrefBool(tmpPrefString, prefString, 1))
@@ -4885,7 +4890,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_bottomControlBox = new QWidget(this);
   QHBoxLayout* bottomControlBoxLayout = new QHBoxLayout(m_bottomControlBox);
   bottomControlBoxLayout->setSpacing(1);
-  bottomControlBoxLayout->setMargin(0);
+  bottomControlBoxLayout->setContentsMargins(0, 0, 0, 0);
   m_bottomControlBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   tmpPrefString = "ShowBottomControlBox";
   if (!pSEQPrefs->getPrefBool(tmpPrefString, prefString, 1))
@@ -4898,7 +4903,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_zoomBox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   QHBoxLayout* zoomBoxLayout = new QHBoxLayout(m_zoomBox);
   zoomBoxLayout->setSpacing(1);
-  zoomBoxLayout->setMargin(0);
+  zoomBoxLayout->setContentsMargins(0, 0, 0, 0);
   tmpLabel = new QLabel(m_zoomBox);
   tmpLabel->setText("Zoom:");
   zoomBoxLayout->addWidget(tmpLabel);
@@ -4929,7 +4934,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_playerLocationBox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   QHBoxLayout* playerLocationBoxLayout = new QHBoxLayout(m_playerLocationBox);
   playerLocationBoxLayout->setSpacing(1);
-  playerLocationBoxLayout->setMargin(0);
+  playerLocationBoxLayout->setContentsMargins(0, 0, 0, 0);
   tmpLabel = new QLabel(m_playerLocationBox);
   tmpLabel->setText("You:");
   playerLocationBoxLayout->addWidget(tmpLabel);
@@ -4957,7 +4962,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_mouseLocationBox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   QHBoxLayout* mouseLocationBoxLayout = new QHBoxLayout(m_mouseLocationBox);
   mouseLocationBoxLayout->setSpacing(1);
-  mouseLocationBoxLayout->setMargin(0);
+  mouseLocationBoxLayout->setContentsMargins(0, 0, 0, 0);
   tmpLabel = new QLabel(m_mouseLocationBox);
   tmpLabel->setText("Cursor:");
   mouseLocationBoxLayout->addWidget(tmpLabel);
@@ -4984,7 +4989,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_filterBox->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
   QHBoxLayout* filterBoxLayout = new QHBoxLayout(m_filterBox);
   filterBoxLayout->setSpacing(1);
-  filterBoxLayout->setMargin(0);
+  filterBoxLayout->setContentsMargins(0, 0, 0, 0);
   tmpLabel = new QLabel(m_filterBox);
   tmpLabel->setText("Find:");
   filterBoxLayout->addWidget(tmpLabel);
@@ -5012,7 +5017,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_layersBox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   QHBoxLayout* layersBoxLayout = new QHBoxLayout(m_layersBox);
   layersBoxLayout->setSpacing(1);
-  layersBoxLayout->setMargin(0);
+  layersBoxLayout->setContentsMargins(0, 0, 0, 0);
 
   loadLayerButtons();
 
@@ -5029,7 +5034,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_frameRateBox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   QHBoxLayout* frameRateBoxLayout = new QHBoxLayout(m_frameRateBox);
   frameRateBoxLayout->setSpacing(1);
-  frameRateBoxLayout->setMargin(0);
+  frameRateBoxLayout->setContentsMargins(0, 0, 0, 0);
   tmpLabel = new QLabel(m_frameRateBox);
   tmpLabel->setText("Frame Rate:");
   frameRateBoxLayout->addWidget(tmpLabel);
@@ -5061,7 +5066,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_panBox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   QHBoxLayout* panBoxLayout = new QHBoxLayout(m_panBox);
   panBoxLayout->setSpacing(1);
-  panBoxLayout->setMargin(0);
+  panBoxLayout->setContentsMargins(0, 0, 0, 0);
   tmpLabel = new QLabel(m_panBox);
   tmpLabel->setText("Pan X:");
   QSize panXLabelMinSize = tmpLabel->minimumSizeHint();
@@ -5110,7 +5115,7 @@ MapFrame::MapFrame(FilterMgr* filterMgr,
   m_depthControlBox->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   QHBoxLayout* depthControlBoxLayout = new QHBoxLayout(m_depthControlBox);
   depthControlBoxLayout->setSpacing(1);
-  depthControlBoxLayout->setMargin(0);
+  depthControlBoxLayout->setContentsMargins(0, 0, 0, 0);
   tmpLabel = new QLabel(m_depthControlBox);
   tmpLabel->setText("Head:");
   QSize depthHeadLabelMinSize = tmpLabel->minimumSizeHint();
@@ -5382,10 +5387,10 @@ void MapFrame::loadLayerButtons()
       tmpButton = new QToolButton();
       tmpButton->setDefaultAction(tmpAction);
       tmpButton->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Fixed);
-      tmpButton->setMinimumWidth(fontMetrics().width(label));
+      tmpButton->setMinimumWidth(fontMetrics().horizontalAdvance(label));
 
       layersBoxLayout->addWidget(tmpButton);
-      w += fontMetrics().width(label);
+      w += fontMetrics().horizontalAdvance(label);
 
       connect(tmpButton, SIGNAL(triggered(QAction*)),
              m_map, SLOT(toggleMapLayerVisibility(QAction*)));
@@ -5737,8 +5742,3 @@ void MapColorDialog::selectColor()
     }
 
 }
-
-#ifndef QMAKEBUILD
-#include "map.moc"
-#endif
-

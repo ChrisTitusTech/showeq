@@ -30,7 +30,7 @@
 #include <cstdint>
 
 #include <QObject>
-#include <QRegExp>
+#include <QRegularExpression>
 
 //----------------------------------------------------------------------
 // forward declarations
@@ -76,7 +76,7 @@ class Terminal : public QObject
   uint64_t m_enabledTypes;
   uint32_t m_enabledShowUserFilters;
   uint32_t m_enabledHideUserFilters;
-  QRegExp m_itemPattern;
+  QRegularExpression m_itemPattern;
   QString m_dateTimeFormat;
   QString m_eqDateTimeFormat;
   bool m_displayType;

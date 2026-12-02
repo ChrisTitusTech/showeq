@@ -1290,8 +1290,3 @@ QString FilterFieldMap2FilterString(FilterFieldMap* map)
 
     return filterString;
 }
-
-
-#ifndef QMAKEBUILD
-#include "filterlistwindow.moc"
-#endif

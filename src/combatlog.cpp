@@ -1113,8 +1113,3 @@ void CombatWindow::clear(void)
   updateDefense();
   resetDPS();
 }
-
-#ifndef QMAKEBUILD
-#include "combatlog.moc"
-#endif
-

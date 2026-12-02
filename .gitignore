@@ -1,0 +1,17 @@
+/build*/
+/Makefile
+/conf/Makefile
+/src/Makefile
+/config.h
+/config.log
+/config.status
+/configure.dbg
+/libtool
+/stamp-h1
+/src/.deps/
+/src/.libs/
+/src/*.o
+/src/*.moc
+/src/ui_*.h
+/src/showeq
+/src/sortitem

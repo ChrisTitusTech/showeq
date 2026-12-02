@@ -116,7 +116,3 @@ void SEQWindow::mousePressEvent(QMouseEvent* e)
   else
     QDockWidget::mousePressEvent(e);
 }
-
-#ifndef QMAKEBUILD
-#include "seqwindow.moc"
-#endif

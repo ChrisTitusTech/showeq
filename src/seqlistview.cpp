@@ -304,8 +304,3 @@ void SEQListView::mousePressEvent(QMouseEvent* event)
 
     QTreeWidget::mousePressEvent(event);
 }
-
-#ifndef QMAKEBUILD
-#include "seqlistview.moc"
-#endif
-

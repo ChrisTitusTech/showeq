@@ -27,7 +27,7 @@
 #include <QObject>
 #include <QMetaObject>
 #include <QFile>
-#include <QXmlAttributes>
+#include <QXmlStreamReader>
 #include <QTextStream>
 #include <QByteArray>
 
@@ -38,7 +38,6 @@
 #include "everquest.h"
 #include "diagnosticmessages.h"
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -53,7 +52,7 @@
 
 //----------------------------------------------------------------------
 // OPCodeXmlContentHandler declaration
-class OPCodeXmlContentHandler : public QXmlDefaultHandler
+class OPCodeXmlContentHandler
 {
 public:
   OPCodeXmlContentHandler(const EQPacketTypeDB& typeDB, 
@@ -63,7 +62,7 @@ public:
   // QXmlContentHandler overrides
   bool startDocument();
   bool startElement( const QString&, const QString&, const QString& , 
-		     const QXmlAttributes& );
+		     const QXmlStreamAttributes& );
   bool characters(const QString& ch);
   bool endElement( const QString&, const QString&, const QString& );
   bool endDocument();
@@ -303,17 +302,31 @@ bool EQPacketOPCodeDB::load(const EQPacketTypeDB& typeDB,
   // create a file object on the file
   QFile xmlFile(filename);
 
-  // create an XmlInputSource on the file
-  QXmlInputSource source(&xmlFile);
-  
-  // create an XML parser
-  QXmlSimpleReader reader;
-
-  // set the content handler
-  reader.setContentHandler(&handler);
-
-  // parse the file
-  return reader.parse(source);
+  if (!xmlFile.open(QIODevice::ReadOnly))
+    return false;
+  QXmlStreamReader reader(&xmlFile);
+  handler.startDocument();
+  while (!reader.atEnd())
+  {
+    const auto token = reader.readNext();
+    bool ok = true;
+    if (token == QXmlStreamReader::StartElement)
+      ok = handler.startElement({}, {}, reader.name().toString(), reader.attributes());
+    else if (token == QXmlStreamReader::Characters)
+      ok = handler.characters(reader.text().toString());
+    else if (token == QXmlStreamReader::EndElement)
+      ok = handler.endElement({}, {}, reader.name().toString());
+    if (!ok)
+      reader.raiseError("Invalid opcode definition");
+  }
+  if (reader.hasError())
+  {
+    seqWarn("Could not load opcodes from %s at line %lld: %s",
+            qPrintable(filename), static_cast<long long>(reader.lineNumber()),
+            qPrintable(reader.errorString()));
+    return false;
+  }
+  return handler.endDocument();
 }
 
 bool EQPacketOPCodeDB::save(const QString& filename)
@@ -329,7 +342,7 @@ bool EQPacketOPCodeDB::save(const QString& filename)
   QTextStream out(&file);
 
   // set the output encoding to be UTF8
-  out.setCodec("UTF-8");
+  out.setEncoding(QStringConverter::Utf8);
 
   // set the number output to be left justified decimal
   out.setIntegerBase(10);
@@ -595,15 +608,15 @@ bool OPCodeXmlContentHandler::startDocument()
 
 bool OPCodeXmlContentHandler::startElement(const QString&, const QString&, 
 					   const QString& name, 
-					   const QXmlAttributes& attr)
+					   const QXmlStreamAttributes& attr)
 {
   if (name == "opcode")
   {
     bool ok = false;
 
     // get the index of the id attribute
-    int index = attr.index("id");
-    if (index == -1)
+    QString index = "id";
+    if (!attr.hasAttribute(index))
     {
       seqWarn("OPCodeXmlContentHandler::startElement(): opcode element without id!");
 	      
@@ -611,7 +624,7 @@ bool OPCodeXmlContentHandler::startElement(const QString&, const QString&,
     }
 
     // the id attribute is the opcode value
-    uint16_t opcode = attr.value(index).toUShort(&ok, 16);
+    uint16_t opcode = attr.value(index).toString().toUShort(&ok, 16);
 
 #if 0 // ZBTEMP
     opcode += 2;
@@ -620,16 +633,16 @@ bool OPCodeXmlContentHandler::startElement(const QString&, const QString&,
     if (!ok)
     {
       seqWarn("OPCodeXmlContentHandler::startElement(): opcode '%s' failed to convert to uint16_t (result: %#04x)",
-	      attr.value(index).toLatin1().data(), opcode);
+	      attr.value(index).toString().toLatin1().data(), opcode);
 
       return false; // this is an error
     }
 
     // get the index of the name attribute
-    index = attr.index("name");
+    index = "name";
     
     // if name attribute was found, set the opcode objects name
-    if (index == -1)
+    if (!attr.hasAttribute(index))
     {
       seqWarn("OPCodeXmlContentHandler::startElement(): opcode %#04x missing name parameter!",
 	      opcode);
@@ -638,7 +651,7 @@ bool OPCodeXmlContentHandler::startElement(const QString&, const QString&,
     }
 
     // add/create the new opcode object
-    m_currentOPCode = m_opcodeDB.add(opcode, attr.value(index));
+    m_currentOPCode = m_opcodeDB.add(opcode, attr.value(index).toString());
 
     if (!m_currentOPCode)
     {
@@ -648,18 +661,18 @@ bool OPCodeXmlContentHandler::startElement(const QString&, const QString&,
 
 
     // get the index of the updated attribute
-    index = attr.index("updated");
+    index = "updated";
     
     // if the updated attribute was found, set the objects updated field
-    if (index != -1)
-      m_currentOPCode->setUpdated(attr.value(index));
+    if (attr.hasAttribute(index))
+      m_currentOPCode->setUpdated(attr.value(index).toString());
 
     // get the index of the implicitlen attribute
-    index = attr.index("implicitlen");
+    index = "implicitlen";
 
     // if implicitlen attribute was found, set the objects implicitLen field
-    if (index != -1)
-      m_currentOPCode->setImplicitLen(attr.value(index).toUShort());
+    if (attr.hasAttribute(index))
+      m_currentOPCode->setImplicitLen(attr.value(index).toString().toUShort());
 
     return true;
   }
@@ -682,12 +695,12 @@ bool OPCodeXmlContentHandler::startElement(const QString&, const QString&,
     m_currentOPCode->append(m_currentPayload);
 
     // check for direction attribute
-    int index = attr.index("dir");
+    QString index = "dir";
 
     // if an index attribute exists, then use it
-    if (index != -1)
+    if (attr.hasAttribute(index))
     {
-      QString value = attr.value(index);
+      QString value = attr.value(index).toString();
 
       if (value == "both")
 	m_currentPayload->setDir(DIR_Client | DIR_Server);
@@ -698,12 +711,12 @@ bool OPCodeXmlContentHandler::startElement(const QString&, const QString&,
     }
 
     // get the typename attribute
-    index = attr.index("typename");
+    index = "typename";
 
     // if a typename attribute exist, then set the payload type
-    if (index != -1)
+    if (attr.hasAttribute(index))
     {
-      QString value = attr.value(index);
+      QString value = attr.value(index).toString();
       
       if (!value.isEmpty())
       {
@@ -714,12 +727,12 @@ bool OPCodeXmlContentHandler::startElement(const QString&, const QString&,
     }
 
     // attempt to retrieve the sizechecktype
-    index = attr.index("sizechecktype");
+    index = "sizechecktype";
 
     // if a sizechecktype exists, then set the payload size check type
-    if (index != -1)
+    if (attr.hasAttribute(index))
     {
-      QString value = attr.value(index);
+      QString value = attr.value(index).toString();
 
       if (value.isEmpty() || (value == "none"))
 	m_currentPayload->setSizeCheckType(SZC_None);
@@ -772,8 +785,3 @@ bool OPCodeXmlContentHandler::endDocument()
 {
   return true;
 }
-
-#ifndef QMAKEBUILD
-#include "packetinfo.moc"
-#endif
-

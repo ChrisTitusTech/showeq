@@ -623,7 +623,8 @@ bool Filters::load(const QString& filename)
 
   // create a file object on the file
   QFile xmlFile(filename);
-  xmlFile.open(QIODevice::ReadOnly);
+  if (!xmlFile.open(QIODevice::ReadOnly))
+    return false;
   if (!xmlFile.isOpen())
       return false;
 

@@ -459,8 +459,3 @@ void MapIconDialog::setupMapIconDisplay()
     m_walkPathPenStyle->setCurrentIndex(m_currentMapIcon.walkPathPen().style());
     m_walkPathPenWidth->setValue(m_currentMapIcon.walkPathPen().width());
 }
-
-
-#ifndef QMAKEBUILD
-#include "mapicondialog.moc"
-#endif

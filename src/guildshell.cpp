@@ -31,7 +31,6 @@
 #include <QDateTime>
 #include <QTextStream>
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -117,7 +116,7 @@ void GuildMember::update(const GuildMemberUpdate* gmu)
 #ifdef GUILDSHELL_DIAG
   QDateTime dt;
   QString dateFormat("ddd MMM dd hh:mm:ss yyyy");
-  dt.setTime_t(m_lastOn);
+  dt.setSecsSinceEpoch(m_lastOn);
 
   QString zone;
   zone = QString::number(m_zoneId);
@@ -239,7 +238,7 @@ void GuildShell::dumpMembers(QTextStream& out)
     it.next();
     member = it.value();
 
-    dt.setTime_t(member->lastOn());
+    dt.setSecsSinceEpoch(member->lastOn());
     zone = zoneString(member->zoneId());
     if (member->zoneInstance())
       zone += ":" + QString::number(member->zoneInstance());
@@ -307,7 +306,7 @@ void GuildShell::guildMemberList(const uint8_t* data, size_t len)
     emit added(member);
 
 #ifdef GUILDSHELL_DIAG
-    dt.setTime_t(member->lastOn());
+    dt.setSecsSinceEpoch(member->lastOn());
     seqDebug("%-64s\t%d\t%s\t%d\t%s\t'%s'\t%s:%d",
 	     (const char*)member->name(),
 	     member->level(),
@@ -359,11 +358,3 @@ void GuildShell::guildMemberUpdate(const uint8_t* data, size_t len)
 #endif // GUILDSHELL_DIAG
   }
 }
-
-#ifndef QMAKEBUILD
-#include "guildshell.moc"
-#endif
-
-
-
-

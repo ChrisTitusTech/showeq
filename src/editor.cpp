@@ -65,11 +65,11 @@ EditorWindow::EditorWindow(const char *fileName)
      QMenu * file = new QMenu("&File", this);
      menuBar()->addMenu(file);
 
-     file->addAction( openIcon, "&Open", this, SLOT(load()), Qt::CTRL+Qt::Key_O );
+     file->addAction( openIcon, "&Open", this, SLOT(load()), Qt::CTRL|Qt::Key_O );
 
-     file->addAction( saveIcon, "&Save", this, SLOT(save()), Qt::CTRL+Qt::Key_S );
+     file->addAction( saveIcon, "&Save", this, SLOT(save()), Qt::CTRL|Qt::Key_S );
      file->addSeparator();
-     file->addAction( "&Close Editor", this, SLOT(close()), Qt::CTRL+Qt::Key_W );
+     file->addAction( "&Close Editor", this, SLOT(close()), Qt::CTRL|Qt::Key_W );
 
      e = new QTextEdit(this);
      e->setObjectName("editor");
@@ -185,7 +185,3 @@ EditorWindow::EditorWindow(const char *fileName)
          break;
      }
  }
-
-#ifndef QMAKEBUILD
-#include "editor.moc"
-#endif 

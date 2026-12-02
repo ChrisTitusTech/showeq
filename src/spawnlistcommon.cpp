@@ -758,8 +758,3 @@ void SpawnListMenu::set_caption()
   if (ok)
     m_spawnlistWindow->setWindowTitle(caption);
 }
-
-#ifndef QMAKEBUILD
-#include "spawnlistcommon.moc"
-#endif
-

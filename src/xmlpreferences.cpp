@@ -34,7 +34,7 @@
 #include <QFile>
 #include <QDir>
 #include <QFileInfo>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QKeySequence>
 #include <QTextStream>
 
@@ -502,7 +502,7 @@ void XMLPreferences::savePreferences(const QString& filename,
   QTextStream out(&f);
 
   // make sure stream is UTF8 encoded
-  out.setCodec("UTF-8");
+  out.setEncoding(QStringConverter::Utf8);
 
   // save the document to the text stream
   QString docText;
@@ -510,7 +510,7 @@ void XMLPreferences::savePreferences(const QString& filename,
   doc.save(docTextStream, 4);
 
   // put newlines after comments (which unfortunately Qt's DOM doesn't track)
-  QRegExp commentEnd("-->");
+  QRegularExpression commentEnd("-->");
   docText.replace(commentEnd, "-->\n");
 
   // write the fixed document out to the file
@@ -953,7 +953,3 @@ void XMLPreferences::setPrefVariant(const QString& inName,
 {
   setPref(inName, inSection, inValue, pers);
 }
-
-#ifndef QMAKEBUILD
-#include "xmlpreferences.moc"
-#endif

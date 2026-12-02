@@ -36,7 +36,7 @@
 #if (QT_VERSION >= QT_VERSION_CHECK(5,5,0))
 #include <QRegularExpression>
 #else
-#include <QRegExp>
+
 #endif
 
 EQStr::EQStr()
@@ -82,7 +82,7 @@ bool EQStr::load(const QString& fileName)
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
   QStringList lines = QString::fromUtf8(textData).split(lineTerm, Qt::SkipEmptyParts);
 #else
-  QStringList lines = QString::fromUtf8(textData).split(lineTerm, QString::SkipEmptyParts);
+  QStringList lines = QString::fromUtf8(textData).split(lineTerm, Qt::SkipEmptyParts);
 #endif
 
   // start iterating over the lines

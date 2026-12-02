@@ -331,4 +331,3 @@ void printdata (QTextStream& out, int len, unsigned char *data)
   outstr.sprintf ("%03d | %-48s | %s \n\n", c, hex, asc);
   out << outstr;
 }
-

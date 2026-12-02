@@ -35,7 +35,6 @@ class EditorWindow: public QMainWindow
 {
     Q_OBJECT
 public:
-    EditorWindow();
     EditorWindow( const char *fileName );
     ~EditorWindow();
 

@@ -57,7 +57,7 @@ void DateTimeMgr::timeOfDay(const uint8_t* data)
 {
   const timeOfDayStruct* tday = (const timeOfDayStruct*)data;
 
-  m_refDateTime = QDateTime::currentDateTime().toTimeSpec(Qt::UTC);
+  m_refDateTime = QDateTime::currentDateTimeUtc();
   m_eqDateTime.setDate(QDate(tday->year, tday->month, tday->day));
   m_eqDateTime.setTime(QTime(tday->hour - 1, tday->minute, 0));
   if (!m_timer)
@@ -75,7 +75,7 @@ void DateTimeMgr::update()
   if (!m_eqDateTime.isValid())
     return;
 
-  const QDateTime& current = QDateTime::currentDateTime().toTimeSpec(Qt::UTC);
+  const QDateTime& current = QDateTime::currentDateTimeUtc();
 
   int secs = m_refDateTime.secsTo(current);
   if (secs)
@@ -85,8 +85,3 @@ void DateTimeMgr::update()
     emit updatedDateTime(m_eqDateTime);
   }
 }
-
-#ifndef QMAKEBUILD
-#include "datetimemgr.moc"
-#endif
-

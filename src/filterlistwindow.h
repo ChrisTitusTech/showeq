@@ -24,6 +24,7 @@
 #define FILTERLISTWINDOW_H
 
 #include <QDialog>
+#include <QCheckBox>
 #include <QMainWindow>
 #include <QAbstractItemModel>
 #include <QEvent>

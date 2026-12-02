@@ -1071,6 +1071,3 @@ QStringList enumerateNetworkDevices()
 
     return devices;
 }
-
-
-

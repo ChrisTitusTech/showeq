@@ -347,7 +347,7 @@ void SpellList::listMouseRightButtonPressed(QMouseEvent* event)
         QMenu* slMenu = menu();
 
         if (slMenu)
-            slMenu->popup(event->globalPos());
+            slMenu->popup(event->globalPosition().toPoint());
     }
 }
 
@@ -386,7 +386,3 @@ void SpellListWindow::savePrefs(void)
   // make the listview save it's prefs
   m_spellList->savePrefs();
 }
-
-#ifndef QMAKEBUILD
-#include "spelllist.moc"
-#endif

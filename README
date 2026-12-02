@@ -1,3 +1,11 @@
+ShowEQ - Qt 6 build
+==================
+
+The maintained desktop build uses Qt 6, C++17, CMake and libpcap.
+See MODERNIZATION.md for build, tests, installation, data setup, capture
+permissions, and troubleshooting. The historical Autotools and Qt 4/5
+instructions below are retained as reference; use CMake for this version.
+
 ShowEQ v5.x
 -----------
 Realtime packet analyzer for Everquest

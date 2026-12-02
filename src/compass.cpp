@@ -123,7 +123,7 @@ void Compass::paintCompass ( QPainter *p )
    QRect cr = compassRect();
    QPixmap pix (cr.size());
    QPainter tmp;
-   pix.fill (this, cr.topLeft() );
+   pix.fill(palette().window().color());
    int pwd2 = pix.width() >> 1;
    int pwd4 = pix.width() >> 2;
    int phd2 = pix.height() >> 1;
@@ -161,7 +161,7 @@ void Compass::paintCompass ( QPainter *p )
 
    if (m_dSpawnAngle > 0)
    {
-      tmp.resetMatrix();
+      tmp.resetTransform();
       tmp.translate(pwd2, phd2);
       tmp.rotate(-m_dSpawnAngle);
       tmp.setPen(Qt::green);
@@ -182,8 +182,3 @@ void Compass::paintEvent ( QPaintEvent *e )
      paintCompass (&p);
    p.end();
 }
-
-#ifndef QMAKEBUILD
-#include "compass.moc"
-#endif
-

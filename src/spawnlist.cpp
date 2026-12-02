@@ -541,7 +541,7 @@ void SpawnList::selectSpawn(const Item *item)
       while (litem)
       {
           // is it open
-          if (!isItemExpanded(litem))
+          if (!litem->isExpanded())
           {
               // nope, stop looking at the parents, next item
               bOpen = false;
@@ -1103,7 +1103,7 @@ void SpawnList::listMouseRightButtonPressed(QMouseEvent* event)
     if (event->button() == Qt::RightButton)
     {
         SpawnListMenu* spawnMenu = menu();
-        spawnMenu->popup(event->globalPos());
+        spawnMenu->popup(event->globalPosition().toPoint());
     }
 }
 
@@ -1241,8 +1241,3 @@ void SpawnListWindow::savePrefs(void)
   // make the listview save it's prefs
   m_spawnList->savePrefs();
 }
-
-#ifndef QMAKEBUILD
-#include "spawnlist.moc"
-#endif
-

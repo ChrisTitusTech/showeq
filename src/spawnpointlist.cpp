@@ -92,12 +92,12 @@ void SpawnPointListItem::update()
 
   // construct and set the spawned string
   QDateTime       dateTime;
-  dateTime.setTime_t( m_spawnPoint->spawnTime() );
+  dateTime.setSecsSinceEpoch( m_spawnPoint->spawnTime() );
   QDate           createDate = dateTime.date();
   tmpStr = "";
   // spawn time
   if ( createDate != QDate::currentDate() )
-    tmpStr = createDate.shortDayName( createDate.dayOfWeek() ) + " ";
+    tmpStr = QLocale().dayName(createDate.dayOfWeek(), QLocale::ShortFormat) + " ";
   
   tmpStr += dateTime.time().toString();
 
@@ -289,7 +289,7 @@ void SpawnPointList::listMouseRightButtonPressed(QMouseEvent* event) {
     {
         // popup a context-menu
         SpawnPointListMenu* spawnPointMenu = (SpawnPointListMenu*)menu();
-        spawnPointMenu->popup(event->globalPos());
+        spawnPointMenu->popup(event->globalPosition().toPoint());
     }
 }
 
@@ -634,8 +634,3 @@ void SpawnPointWindow::savePrefs(void)
   if (m_spawnPointList)
     m_spawnPointList->savePrefs();
 }
-
-#ifndef QMAKEBUILD
-#include "spawnpointlist.moc"
-#endif
-

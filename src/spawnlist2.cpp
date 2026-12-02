@@ -30,6 +30,7 @@
 #include <QComboBox>
 #include <QSpinBox>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QLayout>
 #include <QHBoxLayout>
 #include <QBoxLayout>
@@ -620,7 +621,7 @@ void SpawnListWindow2::rebuildSpawnList(void)
 void SpawnListWindow2::refresh(void)
 {
 #if 0 // ZBTEMP
-  QTime test;
+  QElapsedTimer test;
   test.start();
   seqDebug("SpawnListWindow2::refresh(void) Category=%08x '%s' %d:%d:%d",
 	  m_currentCategory, 
@@ -821,7 +822,7 @@ void SpawnListWindow2::listMouseRightButtonPressed(QMouseEvent* event) {
     if (event->button() == Qt::RightButton)
     {
         SpawnListMenu* spawnMenu = (SpawnListMenu*)menu();
-        spawnMenu->popup(event->globalPos());
+        spawnMenu->popup(event->globalPosition().toPoint());
     }
 }
 
@@ -947,7 +948,7 @@ void SpawnListWindow2::populateSpawns(void)
 	  m_currentCategory, 
 	  (m_currentCategory != NULL) ? 
 	  (const char*) m_currentCategory->name() : "NONE");
-  QTime test;
+  QElapsedTimer test;
   test.start();
 #endif
 
@@ -1054,9 +1055,3 @@ void SpawnListWindow2::styleChanged()
         ++it;
     }
 }
-
-
-#ifndef QMAKEBUILD
-#include "spawnlist2.moc"
-#endif
-

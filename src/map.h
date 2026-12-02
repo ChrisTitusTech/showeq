@@ -38,7 +38,8 @@
 #include <QLineEdit>
 #include <QLabel>
 #include <QToolTip>
-#include <QRegExp>
+
+#include <QElapsedTimer>
 #include <QHash>
 #include <QTextStream>
 #include <QDateTime>
@@ -620,7 +621,7 @@ private:
 
 #ifdef DEBUG
    // debug timing info
-   QTime m_time;
+   QElapsedTimer m_time;
    int m_frameTimes[maxFrameTimes];
    int m_frameTimeIndex;
    int m_paintCount;

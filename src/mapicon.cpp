@@ -34,7 +34,6 @@
 #include <QTextStream>
 #include <QPolygon>
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -976,7 +975,7 @@ void MapIcons::paintIcon(MapParameters& param,
   if (mapIcon.showName())
   {
     QFontMetrics fm(param.font());
-    int width = fm.width(itemName);
+    int width = fm.horizontalAdvance(itemName);
     p.setPen(Qt::gray);
     p.drawText(point.x() - (width / 2),
 	       point.y() + fm.height() + 1, itemName);
@@ -1123,7 +1122,7 @@ void MapIcons::paintSpawnIcon(MapParameters& param,
 #endif
 
     QFontMetrics fm(param.font());
-    int width = fm.width(spawnNameText);
+    int width = fm.horizontalAdvance(spawnNameText);
     p.setPen(Qt::gray);
     p.drawText(point.x() - (width / 2),
 	       point.y() + fm.height() + 1, spawnNameText);
@@ -1245,7 +1244,7 @@ void MapIcons::paintSpawnPointIcon(MapParameters& param,
 #endif
 
     QFontMetrics fm(param.font());
-    int width = fm.width(spawnNameText);
+    int width = fm.horizontalAdvance(spawnNameText);
     p.setPen(Qt::gray);
     p.drawText(point.x() - (width / 2),
 	       point.y() + fm.height() + 1, spawnNameText);
@@ -1355,8 +1354,3 @@ QColor MapIcons::pickSpawnColor(const Spawn* spawn)
 
   return m_player->pickConColor(spawn->level());
 }
-
-#ifndef QMAKEBUILD
-#include "mapicon.moc"
-#endif
-

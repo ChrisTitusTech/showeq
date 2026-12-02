@@ -30,7 +30,7 @@
 #include <QInputDialog>
 #include <QFontDialog>
 #include <QColorDialog>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QLayout>
 #include <QPushButton>
 #include <QCheckBox>
@@ -48,7 +48,6 @@
 #include <QMouseEvent>
 #include <QEvent>
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -132,7 +131,7 @@ MessageFindDialog::MessageFindDialog(MessageBrowser* messageWindow,
   QGridLayout* grid = new QGridLayout(this);
 
   // sets margin around the grid
-  grid->setMargin(5);
+  grid->setContentsMargins(5, 5, 5, 5);
 
   m_findText = new QLineEdit(this);
   m_findText->setReadOnly(false);
@@ -261,7 +260,7 @@ MessageTypeStyleDialog::MessageTypeStyleDialog(MessageTypeStyle& style,
   QFormLayout* grid = new QFormLayout(this);
 
   // sets margin around the grid
-  grid->setMargin(10);
+  grid->setContentsMargins(10, 10, 10, 10);
 
   m_color = new QPushButton("...", this);
   m_color->setObjectName("color");
@@ -661,17 +660,17 @@ MessageWindow::MessageWindow(Messages* messages, MessageFilters* filters,
                     SLOT(messageFilterDialog()));
 
   m_menu->addSeparator();
-  m_menu->addAction("&Find...", this, SLOT(findDialog()), Qt::CTRL+Qt::Key_F);
+  m_menu->addAction("&Find...", this, SLOT(findDialog()), Qt::CTRL|Qt::Key_F);
   m_menu->addSeparator();
 
   m_action_lockText = m_menu->addAction("&Lock Text", this,
-          SLOT(toggleLockedText()), Qt::CTRL+Qt::Key_L);
+          SLOT(toggleLockedText()), Qt::CTRL|Qt::Key_L);
   m_action_lockText->setCheckable(true);
   m_action_lockText->setChecked(m_lockedText);
   m_menu->addAction("Refresh Messages...", this,
-          SLOT(refreshMessages()), Qt::CTRL+Qt::Key_R);
+          SLOT(refreshMessages()), Qt::CTRL|Qt::Key_R);
   m_menu->addAction("Save Message Text...", this, SLOT(saveText()),
-          Qt::CTRL+Qt::Key_S);
+          Qt::CTRL|Qt::Key_S);
   m_menu->addSeparator();
 
   tmpAction = m_menu->addAction("&Display Type", this,
@@ -1312,8 +1311,3 @@ void MessageWindow::addedFilter(uint32_t mask, uint8_t filterid,
   action->setCheckable(true);
   action->setData(filterid);
 }
-
-#ifndef QMAKEBUILD
-#include "messagewindow.moc"
-#endif
-

@@ -296,10 +296,10 @@ void MessageShell::specialMessage(const uint8_t* data, size_t, uint8_t dir)
       + sizeof(smsg->unknown0xxx);
 
   if (target) m_messages->addMessage(chatColor2MessageType(smsg->messageColor),
-          QString("Special: '%1' -> '%2' - %3") .arg(smsg->source)
+          QString("Special: '%1' -> '%2' - %3") .arg(QString::fromUtf8(smsg->source))
           .arg(target->name()) .arg(message)); else
       m_messages->addMessage(chatColor2MessageType(smsg->messageColor),
-              QString("Special: '%1' - %2") .arg(smsg->source) .arg(message));
+              QString("Special: '%1' - %2") .arg(QString::fromUtf8(smsg->source)) .arg(message));
 }
 
 void MessageShell::guildMOTD(const uint8_t* data, size_t, uint8_t dir)
@@ -1388,8 +1388,3 @@ void MessageShell::filterMessage(const QString& prefix, MessageType type,
 			 .arg(item->x()).arg(item->y()).arg(item->z())
 			 .arg(spawnInfo));
 }
-
-#ifndef QMAKEBUILD
-#include "messageshell.moc"
-#endif
-

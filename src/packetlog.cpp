@@ -29,7 +29,6 @@
 #include "decode.h"
 #include "diagnosticmessages.h"
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -542,8 +541,3 @@ void OPCodeMonitorPacketLog::packet(const uint8_t* data, size_t len,
       logData(data, len, dir, opcode, opcodeEntry,opCodeName);
   }
 }
-
-#ifndef QMAKEBUILD
-#include "packetlog.moc"
-#endif
-

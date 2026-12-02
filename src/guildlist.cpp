@@ -112,7 +112,7 @@ void GuildListItem::update(const GuildShell* guildShell)
   setText(tGuildListColBank, m_member->bankRankString());
   setText(tGuildListColAlt, m_member->altRankString());
   QDateTime dt;
-  dt.setTime_t(m_member->lastOn());
+  dt.setSecsSinceEpoch(m_member->lastOn());
   setText(tGuildListColLastOn, dt.toString(dateFormat));
   QString zoneString = guildShell->zoneString(m_member->zoneId());
   if (m_member->zoneInstance())
@@ -224,7 +224,7 @@ void GuildListWindow::listMouseRightButtonPressed(QMouseEvent* event)
 {
     if (event->button() == Qt::RightButton)
     {
-        menu()->popup(event->globalPos());
+        menu()->popup(event->globalPosition().toPoint());
     }
 }
 
@@ -552,8 +552,3 @@ void GuildListWindow::updateCount(void)
   QString text(" %1 on/%2 total ");
   m_guildTotals->setText(text.arg(m_membersOn).arg(m_guildShell->members().count()));
 }
-
-#ifndef QMAKEBUILD
-#include "guildlist.moc"
-#endif
-

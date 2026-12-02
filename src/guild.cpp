@@ -34,7 +34,6 @@
 #include <QDataStream>
 #include <QTextStream>
 
-#pragma message("Once our minimum supported Qt version is greater than 5.14, this check can be removed and ENDL replaced with Qt::endl")
 #if (QT_VERSION >= QT_VERSION_CHECK(5,14,0))
 #define ENDL Qt::endl
 #else
@@ -247,8 +246,3 @@ void GuildMgr::listGuildInfo()
        seqInfo("%d\t%s", itr->first, itr->second.toLatin1().data());
    }
 }
-
-#ifndef QMAKEBUILD
-#include "guild.moc"
-#endif
-
