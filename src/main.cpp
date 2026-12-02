@@ -56,7 +56,7 @@
 #include "main.h"
 #include "packetcommon.h"
 #include "xmlpreferences.h"      // prefrence file class
-#include "config.h"              // autoconf/configure definitions
+#include "config.h"              // CMake configuration definitions
 #ifdef ITEM_DB
 #include "itemdb.h"
 #endif
@@ -236,7 +236,7 @@ int main (int argc, char **argv)
    {
      fprintf(stderr, 
 	     "Fatal: Couldn't find seqdef.xml!\n"
-	     "\tDid you remember to do 'make install'\n");
+	     "\tDid you remember to run 'cmake --install <build-directory>'\n");
      exit(-1);
    }
 

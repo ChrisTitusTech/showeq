@@ -1,9 +1,9 @@
-The file 'seqdef.xml' contains the default preferences for ShowEQ.  
-Almost nobody should need to modify it.
+Packet-client defaults
+======================
 
-If you do modify 'seqdef.xml' you will likely need to examine and incorporate 
-changes from the one in CVS whenever you update.
+These XML/DTD files are installed only for the optional packet-capture client.
+seqdef.xml supplies default preferences; per-user overrides live under ~/.showeq.
+zoneopcodes.xml and worldopcodes.xml describe the network opcodes.
 
-The file 'filters.conf.dist' is an example of a filter configuration file
-used by ShowEQ, it includes documentation about filters within it.
-
+The default ShowEQ Live memory viewer uses profiles/*.json and per-user Qt
+settings instead. See MEMORY_CLIENT.md and MODERNIZATION.md at the project root.

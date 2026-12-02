@@ -14,8 +14,7 @@ ctest --test-dir build --output-on-failure
 cmake --install build
 ```
 
-Qt 6.4 or newer is required. Qt5Compat is not required. The historical
-Autotools build is retained for reference and is no longer the supported build.
+Qt 6.4 or newer is required. Qt5Compat is not required. CMake is the supported build system for both clients.
 CMake generates config.h, moc and UI headers in the build directory.
 The protocol tests check real opcode tables, malformed XML rejection and
 December 2026 position packet bitfields. The UI test uses an empty offline
@@ -90,3 +89,10 @@ Before changing saved settings, back up `~/.showeq/showeq.xml` if present.
 An existing Qt 5 executable was preserved locally as
 `~/.local/bin/showeq-qt5-backup` for rollback. Stop the current process before
 restoring an older executable, then reapply its capture capabilities if needed.
+
+## Legacy maintenance references
+
+The packet client retains its [map-format reference](doc/map.html).
+`src/h2info.pl` maintains the structure-registration list in `src/s_everquest.h`
+when packet structures change. The retired Autotools/IDE files and unbuilt CGI
+utilities have been removed; they are not part of either supported client.
