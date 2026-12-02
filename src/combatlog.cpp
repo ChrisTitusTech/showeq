@@ -606,8 +606,8 @@ void CombatWindow::updateOffense()
 		int iMaxDamage = pRecord->getMaxDamage();
 		int iDamage = pRecord->getTotalDamage();
 
-		double dAvgDamage = (double)iDamage / (double)iHits;
-		double dRatio = (double)iHits / (double)iMisses;
+		double dAvgDamage = (iHits > 0 ? static_cast<double>(iDamage) / iHits : 0.0);
+		double dRatio = (iMisses > 0 ? static_cast<double>(iHits) / iMisses : 0.0);
 
 		QString s_type;
 		// Belith -- Damage shields are strange!
@@ -666,7 +666,7 @@ void CombatWindow::updateOffense()
 		QString s_misses;
 		s_misses.setNum(iMisses);
 		QString s_ratio;
-		s_ratio = QString("%1 to 1").arg(dRatio);
+		s_ratio = (iMisses == 0 && iHits > 0) ? QString("No misses") : QString("%1 to 1").arg(dRatio);
 		QString s_avgdamage;
 		s_avgdamage.setNum(dAvgDamage);
 		QString s_mindamage;
@@ -732,12 +732,12 @@ void CombatWindow::updateOffense()
 	iTotalDamage = iMeleeDamage + iSpecialDamage + iNonmeleeDamage;
 	iTotalHits = iMeleeHits + iSpecialHits + iNonmeleeHits;
 
-	dPercentSpecial = ((double)iSpecialDamage / (double)iTotalDamage) * 100.0;
-	dPercentNonmelee = ((double)iNonmeleeDamage / (double)iTotalDamage) * 100.0;
+	dPercentSpecial = ((iTotalDamage > 0 ? static_cast<double>(iSpecialDamage) / iTotalDamage : 0.0)) * 100.0;
+	dPercentNonmelee = ((iTotalDamage > 0 ? static_cast<double>(iNonmeleeDamage) / iTotalDamage : 0.0)) * 100.0;
 
-	dAvgMelee = (double)iMeleeDamage / (double)iMeleeHits;
-	dAvgSpecial = (double)iSpecialDamage / (double)iSpecialHits;
-	dAvgNonmelee = (double)iNonmeleeDamage / (double)iNonmeleeHits;
+	dAvgMelee = (iMeleeHits > 0 ? static_cast<double>(iMeleeDamage) / iMeleeHits : 0.0);
+	dAvgSpecial = (iSpecialHits > 0 ? static_cast<double>(iSpecialDamage) / iSpecialHits : 0.0);
+	dAvgNonmelee = (iNonmeleeHits > 0 ? static_cast<double>(iNonmeleeDamage) / iNonmeleeHits : 0.0);
 
 	s_totaldamage.setNum(iTotalDamage);
 	s_percentspecial.setNum(dPercentSpecial);
@@ -769,12 +769,12 @@ void CombatWindow::updateDefense()
 	int iDodges = m_combat_defense_record->getDodges();
 	int iTotalAvoid = iMisses+iBlocks+iParries+iRipostes+iDodges;
 
-	double dAvgHit = (double)m_combat_defense_record->getTotalDamage() / (double)m_combat_defense_record->getHits();
+	double dAvgHit = (m_combat_defense_record->getHits() > 0 ? static_cast<double>(m_combat_defense_record->getTotalDamage()) / m_combat_defense_record->getHits() : 0.0);
 	int iMinHit = m_combat_defense_record->getMinDamage();
 	int iMaxHit = m_combat_defense_record->getMaxDamage();
 
 	int iMobAttacks = m_combat_defense_record->getTotalAttacks();
-	double dAvoided = ((double)iTotalAvoid / (double)iMobAttacks) * 100.0;
+	double dAvoided = ((iMobAttacks > 0 ? static_cast<double>(iTotalAvoid) / iMobAttacks : 0.0)) * 100.0;
 	int iTotalDamage = m_combat_defense_record->getTotalDamage();
 
 

@@ -5,6 +5,7 @@
 #include <QTimer>
 #include <QDockWidget>
 #include <QFile>
+#include <QLabel>
 #include <pcap/pcap.h>
 #include <cstdio>
 
@@ -30,6 +31,9 @@ static void scheduleChecks()
           for (int x = 0; x < image.width(); x += 4)
             colors.insert(image.pixel(x, y));
         if (colors.size() < 10) std::exit(16);
+        for (auto* label : dock->findChildren<QLabel*>())
+          if (label->text().compare("nan", Qt::CaseInsensitive) == 0 ||
+              label->text().compare("inf", Qt::CaseInsensitive) == 0) std::exit(17);
         ++visible;
         dock->close();
       }

@@ -16,7 +16,8 @@ Rollback: retain the existing Qt 5 executable before installation; keep user pre
 - Qt 6.11.2 / GCC 16.2.1 clean CMake/Ninja build passed on this workstation.
 - All four CTest checks passed: headless help/version, opcode and wire-layout
   regression tests, and offline popup rendering/open/close checks.
-- Experience window was opened through the live View menu and visually verified.
+- Experience and Combat windows were opened through the live View menu and visually verified.
+- Empty Combat statistics now show finite zero values; UI regression checks reject NaN/Inf labels.
 - Current client maps and spell/string data load from the user installation.
 - Live capture initializes successfully on enp6s0; no game clients were changed.
 - Live zone/spawn decoding remains unverified: characters are engaged in battle
