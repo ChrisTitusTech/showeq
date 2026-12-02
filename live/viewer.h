@@ -7,6 +7,8 @@
 #include <QMainWindow>
 #include <QTimer>
 
+QColor spawnConColor(Live::Con color);
+
 class MapView : public QGraphicsView {
   public:
     MapView();

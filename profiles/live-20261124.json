@@ -3,7 +3,7 @@
   "name": "EverQuest Live - Nov 24 2026 11:49:18 (64-bit)",
   "build_date": "Nov 24 2026",
   "build_time": "11:49:18",
-  "provenance": "Read-only field layout verified against local Proton clients. Address/layout references: eqlib e182ce65875a4266ae9b25cec40eda2fd4ca7d08, offsets/eqgame.h, game/PlayerClient.h and game/EverQuest.h. All globals are RVAs, not absolute virtual addresses.",
+  "provenance": "Read-only field layout verified against local Proton clients. Address/layout references: eqlib e182ce65875a4266ae9b25cec40eda2fd4ca7d08, offsets/eqgame.h, game/PlayerClient.h and game/EverQuest.h. All globals are RVAs, not absolute virtual addresses. Con table RVA/stride verified by read-only inspection of this client's ConsiderTarget helper at RVA 0x69A9D0.",
   "globals": {
     "build_date": "0x9A8BD0",
     "build_time": "0x9A8BC0",
@@ -11,7 +11,10 @@
     "spawn_manager": "0xF4AEA0",
     "target": "0xECC170",
     "zone": "0xED3DC4",
-    "first_spawn": "0x10"
+    "first_spawn": "0x10",
+    "con_table": "0xF76780",
+    "con_initialized": "0xF76751",
+    "con_levels": "0x88"
   },
   "spawn": {
     "next": "0x10",
@@ -27,6 +30,7 @@
     "hp": "0x500",
     "max_hp": "0x598",
     "owner": "0x5E8",
-    "targetable": "0x18C"
+    "targetable": "0x18C",
+    "rider": "0x180"
   }
 }

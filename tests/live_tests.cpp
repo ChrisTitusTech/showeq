@@ -3,6 +3,7 @@
 #include "viewer.h"
 #include <QDockWidget>
 #include <QFile>
+#include <QGraphicsEllipseItem>
 #include <QGraphicsScene>
 #include <QGraphicsSimpleTextItem>
 #include <QInputDialog>
@@ -36,6 +37,10 @@ struct Fixture {
         pointer(base + p.playerRva, local);
         pointer(base + p.managerRva, manager);
         pointer(base + p.targetRva, other);
+        blocks[base + p.conInitializedRva] = QByteArray(1, char(1));
+        QByteArray table(p.conLevels * p.conLevels, char(4));
+        table[115 * p.conLevels + 115] = char(5);
+        blocks[base + p.conTableRva] = table;
         pointer(manager + p.first, local);
         QByteArray zone(256, 0);
         std::memcpy(zone.data(), "testzone", 8);
@@ -89,6 +94,76 @@ class LiveTests : public QObject {
         QCOMPARE(s.target, quint32(2));
         QCOMPARE(s.player.hpPercent, 50.0);
         QCOMPARE(s.player.x, 10.0);
+    }
+    void mountsUseOtherBeforePet() {
+        Fixture f;
+        Fixture::store(f.blocks[f.other], f.p.rider, quint64(0x50000));
+        Fixture::store(f.blocks[f.other], f.p.owner, quint32(42));
+        auto mount = f.snapshot().spawns.at(1);
+        QVERIFY(mount.mount);
+        QCOMPARE(mount.type, QString("Other"));
+        Fixture::store(f.blocks[f.other], f.p.rider, quint64(0));
+        QCOMPARE(f.snapshot().spawns.at(1).type, QString("Pet"));
+        std::memset(f.blocks[f.other].data() + f.p.displayName, 0, 64);
+        std::memcpy(f.blocks[f.other].data() + f.p.displayName, "Tums`s Mount", 12);
+        QVERIFY(f.snapshot().spawns.at(1).mount);
+        QCOMPARE(f.snapshot().spawns.at(1).type, QString("Other"));
+        auto snapshot = f.snapshot();
+        MapView map;
+        map.setSnapshot(snapshot, {}, QStringList{"PC", "NPC", "Pet"}, false);
+        QCOMPARE(map.visibleSpawns(), 1);
+        map.setSnapshot(snapshot, {}, QStringList{"PC", "NPC", "Pet", "Other"}, false);
+        QCOMPARE(map.visibleSpawns(), 2);
+        Fixture::store(f.blocks[f.other], f.p.type, quint8(0));
+        QVERIFY(!f.snapshot().spawns.at(1).mount);
+        QCOMPARE(f.snapshot().spawns.at(1).type, QString("PC"));
+        Fixture::store(f.blocks[f.other], f.p.type, quint8(2));
+        QVERIFY(!f.snapshot().spawns.at(1).mount);
+        QCOMPARE(f.snapshot().spawns.at(1).type, QString("Corpse"));
+    }
+    void clientConTableDecoded() {
+        Fixture f;
+        for (int code = 1; code <= 7; ++code) {
+            f.blocks[f.base + f.p.conTableRva][115 * f.p.conLevels + code] = char(code);
+            Fixture::store(f.blocks[f.other], f.p.level, quint8(code));
+            QCOMPARE(int(f.snapshot().spawns.at(1).con), code);
+        }
+        QCOMPARE(f.snapshot().player.level, 115);
+        QCOMPARE(f.snapshot().player.con, Live::Con::White);
+    }
+    void invalidConTableRejected() {
+        Fixture f;
+        f.blocks[f.base + f.p.conInitializedRva][0] = char(0);
+        QVERIFY_EXCEPTION_THROWN(f.snapshot(), Live::Error);
+        f.blocks[f.base + f.p.conInitializedRva][0] = char(1);
+        f.blocks[f.base + f.p.conTableRva][115 * f.p.conLevels + 1] = char(8);
+        QVERIFY_EXCEPTION_THROWN(f.snapshot(), Live::Error);
+    }
+    void targetAndSearchPreserveConColor() {
+        Fixture f;
+        Fixture::store(f.blocks[f.other], f.p.level, quint8(110));
+        auto snapshot = f.snapshot();
+        MapView map;
+        map.setSnapshot(snapshot, "wolf", QStringList{"PC", "NPC"}, true);
+        bool dot = false, name = false, ring = false;
+        for (auto *item : map.scene()->items()) {
+            if (auto *ellipse = dynamic_cast<QGraphicsEllipseItem *>(item)) {
+                if (ellipse->brush().style() == Qt::NoBrush) {
+                    ring = true;
+                    continue;
+                }
+                if (ellipse->toolTip().startsWith("a wolf")) {
+                    dot = true;
+                    QCOMPARE(ellipse->brush().color(), spawnConColor(Live::Con::Blue));
+                }
+            }
+            if (auto *label = dynamic_cast<QGraphicsSimpleTextItem *>(item))
+                if (label->text() == "a wolf") {
+                    name = true;
+                    QCOMPARE(label->brush().color(), spawnConColor(Live::Con::Blue));
+                }
+        }
+        QVERIFY(dot && name && ring);
     }
     void buildMismatch() {
         Fixture f;

@@ -20,6 +20,24 @@
 #include <QtConcurrent>
 #include <cmath>
 
+QColor spawnConColor(Live::Con color) {
+    switch (color) {
+    case Live::Con::Green:
+        return QColor("#35d05b");
+    case Live::Con::LightBlue:
+        return QColor("#70d9ff");
+    case Live::Con::Blue:
+        return QColor("#4f7dff");
+    case Live::Con::White:
+        return QColor("#ffffff");
+    case Live::Con::Yellow:
+        return QColor("#ffe45c");
+    case Live::Con::Red:
+        return QColor("#ff5050");
+    default:
+        return QColor("#a4adb5");
+    }
+}
 MapView::MapView() {
     setScene(&m_scene);
     setBackgroundBrush(QColor("#101820"));
@@ -137,13 +155,7 @@ void MapView::setSnapshot(const Live::Snapshot &s, const QString &search, const 
             continue;
         ++m_visibleSpawns;
         const QPointF point(-spawn.x, -spawn.y);
-        QColor color = player                ? QColor("#73e6ff")
-                       : target              ? QColor("#ffb454")
-                       : match               ? QColor("#ffff70")
-                       : spawn.type == "PC"  ? QColor("#7ce3a0")
-                       : spawn.type == "NPC" ? QColor("#ef7a85")
-                       : spawn.type == "Pet" ? QColor("#ba9cff")
-                                             : QColor("#a4adb5");
+        const QColor color = spawnConColor(spawn.con);
         QGraphicsItem *marker;
         if (player) {
             auto *arrow = new QGraphicsPolygonItem(
@@ -174,6 +186,20 @@ void MapView::setSnapshot(const Live::Snapshot &s, const QString &search, const 
                 .arg(spawn.x, 0, 'f', 1)
                 .arg(spawn.z, 0, 'f', 1) +
             (spawn.targetable ? "" : "\nUntargetable"));
+        if (target || match) {
+            auto *ring = new QGraphicsEllipseItem(-7, -7, 14, 14);
+            ring->setFlag(QGraphicsItem::ItemIgnoresTransformations);
+            ring->setPos(point);
+            ring->setZValue(4);
+            ring->setPen(QPen(target ? QColor("#ffb454") : QColor("#ffff70"), 2));
+            m_scene.addItem(ring);
+            m_markers.push_back(ring);
+        }
+        marker->setToolTip(marker->toolTip() +
+                           QString("\nCon: %1 (player level %2)")
+                               .arg(Live::conName(spawn.con))
+                               .arg(s.player.level) +
+                           (spawn.mount ? "\nMount (Other)" : ""));
         m_scene.addItem(marker);
         m_markers.push_back(marker);
         if (match)
@@ -368,8 +394,9 @@ void LiveWindow::buildMenus() {
                     "server, injection, capture permissions, or gameplay commands.\n\nProfile: "
                     "%1\n%2\n\nDrag to pan; wheel to zoom. Hover markers for details.\nSearch "
                     "highlights matching spawn names.\nData refreshes once per second. Failed "
-                    "reads clear the map markers.\nColors: cyan player, green PCs, red NPCs, "
-                    "purple pets, gray corpses, orange target, yellow search matches.")
+                    "reads clear the map markers.\nCon colors: Grey, Green, Light blue, Blue, "
+                    "White, Yellow, Red, taken from the client table for your player level.\n"
+                    "Player: arrow; target/search: orange/yellow rings. Mounts: Other.")
                 .arg(m_profile.name, m_profileFile));
     });
 }
@@ -467,13 +494,13 @@ void LiveWindow::refreshMap() {
     m_map->setMap(m_maps, m_snapshot.zone);
     m_map->setSnapshot(m_snapshot, m_search, types, m_labels->isChecked(),
                        m_untargetable->isChecked());
-    statusBar()->showMessage(QString("LIVE | %1 | %2 | %3 visible / %4 memory | %5")
-                                 .arg(m_snapshot.character, m_snapshot.zoneLong.isEmpty()
-                                                                ? m_snapshot.zone
-                                                                : m_snapshot.zoneLong)
-                                 .arg(m_map->visibleSpawns())
-                                 .arg(m_snapshot.spawns.size())
-                                 .arg(m_map->mapStatus()));
+    statusBar()->showMessage(
+        QString("LIVE | %1 | %2 | %3 visible / %4 memory | %5")
+            .arg(QString("%1 (L%2)").arg(m_snapshot.character).arg(m_snapshot.player.level),
+                 m_snapshot.zoneLong.isEmpty() ? m_snapshot.zone : m_snapshot.zoneLong)
+            .arg(m_map->visibleSpawns())
+            .arg(m_snapshot.spawns.size())
+            .arg(m_map->mapStatus()));
 }
 
 void LiveWindow::queueSettings() { m_saveTimer.start(); }

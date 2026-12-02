@@ -64,6 +64,17 @@ int main(int argc, char **argv) {
                     o["targetable_spawns"] = targetable;
                     o["untargetable_spawns"] = s.spawns.size() - targetable;
                     o["player_id"] = int(s.player.id);
+                    o["player_level"] = s.player.level;
+                    int mounts = 0;
+                    QJsonObject cons;
+                    for (const auto &spawn : s.spawns) {
+                        if (spawn.mount)
+                            ++mounts;
+                        auto name = Live::conName(spawn.con);
+                        cons[name] = cons.value(name).toInt() + 1;
+                    }
+                    o["mounts_other"] = mounts;
+                    o["con_counts"] = cons;
                     o["x"] = s.player.x;
                     o["y"] = s.player.y;
                     o["z"] = s.player.z;

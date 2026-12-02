@@ -20,6 +20,27 @@ static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559,
 #include <unistd.h>
 
 namespace Live {
+QString conName(Con color) {
+    switch (color) {
+    case Con::Grey:
+        return "Grey";
+    case Con::Green:
+        return "Green";
+    case Con::LightBlue:
+        return "Light blue";
+    case Con::Blue:
+        return "Blue";
+    case Con::White:
+        return "White";
+    case Con::Yellow:
+        return "Yellow";
+    case Con::Red:
+        return "Red";
+    default:
+        return "Unknown";
+    }
+}
+
 static quint64 number(const QJsonObject &o, const char *key, quint64 maximum) {
     const auto v = o.value(key);
     bool ok = false;
@@ -53,6 +74,11 @@ Profile Profile::load(const QString &path) {
     p.targetRva = number(g, "target", 0x40000000);
     p.zoneRva = number(g, "zone", 0x40000000);
     p.first = int(number(g, "first_spawn", 4096));
+    p.conTableRva = number(g, "con_table", 0x40000000);
+    p.conInitializedRva = number(g, "con_initialized", 0x40000000);
+    p.conLevels = int(number(g, "con_levels", 512));
+    if (p.conLevels < 2)
+        throw Error("Invalid con table dimensions");
     const auto field = [&](const char *key) { return int(number(s, key, 16384)); };
     p.next = field("next");
     p.id = field("id");
@@ -68,8 +94,10 @@ Profile Profile::load(const QString &path) {
     p.maxHp = field("max_hp");
     p.owner = field("owner");
     p.targetable = field("targetable");
+    p.rider = field("rider");
     p.recordSize = qMax(qMax(p.nameOffset + 64, p.displayName + 64), qMax(p.hp + 8, p.maxHp + 8));
-    for (int off : {p.next, p.id, p.type, p.level, p.x, p.y, p.z, p.heading, p.owner, p.targetable})
+    for (int off :
+         {p.next, p.id, p.type, p.level, p.x, p.y, p.z, p.heading, p.owner, p.targetable, p.rider})
         p.recordSize = qMax(p.recordSize, off + 8);
     return p;
 }
@@ -120,7 +148,11 @@ static Spawn spawn(const QByteArray &b, const Profile &p) {
     s.targetable = targetable != 0;
     const auto t = scalar<quint8>(b, p.type);
     s.type = t == 0 ? "PC" : t == 1 ? "NPC" : t == 2 ? "Corpse" : "Other";
-    if (s.owner && t == 1)
+    s.mount = t == 1 && (scalar<quint64>(b, p.rider) != 0 || s.name.endsWith("`s Mount") ||
+                         s.name.endsWith("'s Mount"));
+    if (s.mount)
+        s.type = "Other";
+    else if (s.owner && t == 1)
         s.type = "Pet";
     s.x = scalar<float>(b, p.x);
     s.y = scalar<float>(b, p.y);
@@ -150,6 +182,24 @@ Snapshot readSnapshot(const Reader &r, quint64 base, const Profile &p) {
     Snapshot out;
     out.player = spawn(exact(r, local, p.recordSize), p);
     out.character = out.player.name;
+    if (scalar<quint8>(exact(r, base + p.conInitializedRva, 1), 0) != 1)
+        throw Error("Client con table is not initialized");
+    QByteArray conRow;
+    if (out.player.level < p.conLevels) {
+        conRow =
+            exact(r, base + p.conTableRva + quint64(out.player.level) * p.conLevels, p.conLevels);
+        for (auto entry : conRow)
+            if (quint8(entry) < 1 || quint8(entry) > 7)
+                throw Error("Invalid client con table");
+    }
+    const auto con = [&](int level) {
+        if (level >= p.conLevels)
+            return Con::Red;
+        if (out.player.level >= p.conLevels)
+            return Con::Grey;
+        return static_cast<Con>(quint8(conRow.at(level)));
+    };
+    out.player.con = con(out.player.level);
     const auto zoneBytes = exact(r, base + p.zoneRva, 256);
     out.zone = text(zoneBytes, 0, 128);
     out.zoneLong = text(zoneBytes, 128, 128);
@@ -173,6 +223,7 @@ Snapshot readSnapshot(const Reader &r, quint64 base, const Profile &p) {
         seen.insert(node);
         auto b = exact(r, node, p.recordSize);
         auto s = spawn(b, p);
+        s.con = con(s.level);
         if (ids.contains(s.id))
             throw Error("Spawn list changed while reading; retrying");
         ids.insert(s.id);
@@ -181,7 +232,8 @@ Snapshot readSnapshot(const Reader &r, quint64 base, const Profile &p) {
     }
     if (ptr(r, base + p.playerRva) != local || ptr(r, base + p.managerRva) != manager ||
         exact(r, base + p.zoneRva, 256) != zoneBytes ||
-        scalar<quint32>(exact(r, local + p.id, 4), 0) != out.player.id)
+        scalar<quint32>(exact(r, local + p.id, 4), 0) != out.player.id ||
+        scalar<quint8>(exact(r, local + p.level, 1), 0) != out.player.level)
         throw Error("Zone changed while reading; snapshot discarded");
     if (!ids.contains(out.player.id))
         throw Error("Player missing from spawn list; retrying");

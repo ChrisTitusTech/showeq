@@ -51,9 +51,20 @@ The main window contains just a menu bar, map, and a single status line.
 - **Configuration:** choose the map folder and an exact-build offset profile.
 - **Help:** display connection/profile details and the color key.
 
-Cyan identifies the player, green PCs, red NPCs, purple pets, gray corpses,
-orange the current game target, and yellow search matches. Hover a marker for
-its name, level, ID, HP percentage when available, distance, and Y/X/Z location.
+Spawn dots and names use **Grey, Green, Light blue, Blue, White, Yellow,
+Red** con colors relative to the selected character's automatically read level.
+The reader uses the version-checked EQ client's own initialized con lookup
+table, rather than estimating level thresholds. The current player level is
+shown in the status line; it is refreshed with each snapshot. The player is
+an arrow. Orange target rings and yellow search rings preserve the underlying
+con color of the dot and name. Hover a marker for name, level, ID, con color,
+HP percentage when available, distance, and Y/X/Z location.
+
+Mounts belong to **Other**, taking precedence over pet ownership. Detection
+uses the NPC rider pointer and the client mount-name suffix for mounts whose
+rider has detached. The Other visibility setting controls them. PCs and
+corpses are not reclassified based on their names.
+
 The underlying memory list includes invisible quest/aura controllers such as
 `EWQStepAura`. Their verified `Targetable` byte is false; the default filter
 excludes them without relying on a name prefix. The status line shows visible
@@ -91,7 +102,11 @@ from the mapped PE image base, not absolute addresses. To convert a conventional
 `0x140...` MySEQ address for this image, subtract the preferred PE image base
 `0x140000000`; do not subtract the current Wine relocation address. The reader
 rediscovers the actual `eqgame.exe` mapping on each poll. `spawn` values are
-byte offsets in the current 64-bit spawn structure.
+byte offsets in the current 64-bit spawn structure. The profile also supplies
+the con-table RVA, initialization flag, and row width. For this build the
+136-by-136 table is indexed by player level, then spawn level, with entries
+1..7 corresponding to Grey through Red. Invalid or uninitialized tables are
+rejected. The level-only palette does not apply special PvP server overrides.
 
 The profile records its provenance: local eqlib revision
 `e182ce65875a4266ae9b25cec40eda2fd4ca7d08`, offset/layout declarations in

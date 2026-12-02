@@ -77,3 +77,23 @@ reads can populate the map mid-session, so zoning is no longer required.
   follow enabled, zoom 0.40509259259259267, names enabled, Pet/Other and
   untargetable entities disabled, and Dantea selected. The settings are stored
   under ~/.config/ShowEQ/showeq-live.conf; runtime preferences are not committed.
+
+## Mount classification and con colors
+
+- [x] Read mount rider information and classify NPC mounts as Other before pets.
+- [x] Read the selected player's current level and the exact client's initialized
+  con lookup table; color both dots and names using its seven categories.
+- [x] Keep target/search rings distinct without replacing con colors.
+- [x] Add regression checks for mounts vs pets/PCs, Other visibility, con table
+  decoding/rejection, and identical con colors on targeted/searched dots/names.
+- [x] Complete combined checks and verify the installed live view with retained
+  settings before committing.
+
+Live read evidence: Dantea level 116, one mount detected as Other, and all
+seven con categories observed. The current client table's level-116 row is
+Grey 0-95, Green 96-100, Light blue 101-110, Blue 111-115, White 116,
+Yellow 117-119, Red 120-135. These ranges are read, not hardcoded.
+
+- All seven combined CTest groups passed. Installed native client was visually
+  verified at 1024x600 on tag 2: status shows Dantea (L116), dot/name colors
+  match, target rings remain distinct, and the existing view settings survive.
