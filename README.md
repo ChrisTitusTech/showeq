@@ -52,7 +52,7 @@ Drag to pan, scroll to zoom, and hover a spawn for details. Use **Search** to
 find names and **View** to toggle follow-player and spawn types. Mounts are
 **Other**; untargetable quest/controller entities are hidden by default.
 
-The included offset profile matches **Nov 24 2026 11:49:18**. EQ patches may
+The included offset profile matches **Dec 3 2026 14:09:51**. EQ patches may
 require updated offsets; mismatched builds are rejected. Select a matching
 profile under **Configuration > Offset profile**.
 

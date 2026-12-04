@@ -32,9 +32,9 @@ int main(int argc, char **argv) {
     parser.setApplicationDescription("Native read-only Proton/Wine EQ memory map");
     parser.addHelpOption();
     parser.addVersionOption();
-    QString defaultProfile = QString(SHOWEQ_DATA_DIR) + "/profiles/live-20261124.json";
+    QString defaultProfile = QString(SHOWEQ_DATA_DIR) + "/profiles/live-20261203.json";
     if (!QFileInfo::exists(defaultProfile))
-        defaultProfile = QString(SHOWEQ_PROFILE_DIR) + "/live-20261124.json";
+        defaultProfile = QString(SHOWEQ_PROFILE_DIR) + "/live-20261203.json";
     QSettings settings;
     parser.addOption({"offsets", "Build-specific memory offset profile", "file",
                       settings.value("offsets", defaultProfile).toString()});

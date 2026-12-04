@@ -92,6 +92,14 @@ converted to degrees and shown as an arrow.
 
 ## Offsets and updates
 
+The default profile is now `profiles/live-20261203.json` for **Dec 3 2026
+14:09:51**, using eqlib `ef28ba825e996ff9736266da9df6c07eafd866b3`.
+The spawn-manager RVA is `0xF4AEB0`. Inspection of the installed image
+confirms con-table RVA `0xF76790`, initialization flag `0xF76761`, and
+row stride `0x88`. The synthetic tests pass; runtime validation is pending
+because no game clients were running during this update. Restart ShowEQ Live
+to load the new profile. The older profile remains available for its exact build.
+
 `profiles/live-20261124.json` matches **Nov 24 2026 11:49:18**, verified against
 the installed EQ image and the current four clients. The December 1 network
 opcode diff is separate from these memory offsets.

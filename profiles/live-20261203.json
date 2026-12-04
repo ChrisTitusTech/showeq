@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "name": "EverQuest Live - Dec 3 2026 14:09:51 (64-bit)",
+  "build_date": "Dec  3 2026",
+  "build_time": "14:09:51",
+  "provenance": "eqlib ef28ba825e996ff9736266da9df6c07eafd866b3 December 3 hotfix globals and PlayerClient layout. Con helper at RVA 0x69AA90 inspected in installed December 3 eqgame.exe: table RVA 0xF76790, initialization flag RVA 0xF76761, row stride 0x88. Runtime verification pending.",
+  "globals": {
+    "build_date": "0x9A8BD0",
+    "build_time": "0x9A8BC0",
+    "local_player": "0xECC0C8",
+    "spawn_manager": "0xF4AEB0",
+    "target": "0xECC170",
+    "zone": "0xED3DC4",
+    "first_spawn": "0x10",
+    "con_table": "0xF76790",
+    "con_initialized": "0xF76761",
+    "con_levels": "0x88"
+  },
+  "spawn": {
+    "next": "0x10",
+    "id": "0x168",
+    "name": "0xB4",
+    "display_name": "0xF4",
+    "type": "0x135",
+    "level": "0x58D",
+    "x": "0x78",
+    "y": "0x74",
+    "z": "0x7C",
+    "heading": "0x90",
+    "hp": "0x500",
+    "max_hp": "0x598",
+    "owner": "0x5E8",
+    "targetable": "0x18C",
+    "rider": "0x180"
+  }
+}
