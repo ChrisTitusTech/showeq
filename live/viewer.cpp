@@ -15,6 +15,7 @@
 #include <QPainterPath>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QShortcut>
 #include <QStatusBar>
 #include <QWheelEvent>
 #include <QtConcurrent>
@@ -100,7 +101,9 @@ void MapView::setMap(const QString &directory, const QString &zone) {
     m_zone = zone;
     m_directory = directory;
     m_initial = true;
-    QHash<QRgb, QPainterPath> paths;
+    m_lines.clear();
+    m_geometry.clear();
+    m_geometryValid = false;
     int lines = 0, files = 0;
     for (int layer = 0; layer <= 3; ++layer) {
         QFile f(directory + "/" + zone + (layer ? "_" + QString::number(layer) : "") + ".txt");
@@ -128,23 +131,60 @@ void MapView::setMap(const QString &directory, const QString &zone) {
                          qBound(0, int(v[8]), 255));
             if (qGray(color.rgb()) < 70)
                 color = QColor("#8c9ba5");
-            paths[color.rgb()].moveTo(v[0], v[1]);
-            paths[color.rgb()].lineTo(v[3], v[4]);
+            m_lines.push_back({QPointF(v[0], v[1]), QPointF(v[3], v[4]),
+                               v[2], v[5], color.rgb()});
             ++lines;
         }
     }
-    for (auto it = paths.cbegin(); it != paths.cend(); ++it) {
-        QPen pen(QColor::fromRgb(it.key()));
-        pen.setCosmetic(true);
-        m_scene.addPath(it.value(), pen);
-    }
+    rebuildGeometry(false, 0, 0);
     m_mapStatus = files ? QString("%1 map lines").arg(lines)
                         : "Map missing - choose map folder in Configuration";
     m_scene.setSceneRect(m_scene.itemsBoundingRect().adjusted(-2000, -2000, 2000, 2000));
 }
+void MapView::rebuildGeometry(bool filtered, double low, double high) {
+    if (m_geometryValid && m_geometryFiltered == filtered &&
+        (!filtered || (low == m_geometryLow && high == m_geometryHigh)))
+        return;
+    for (auto *item : m_geometry)
+        delete item;
+    m_geometry.clear();
+    QHash<QRgb, QPainterPath> paths;
+    for (const auto &line : m_lines) {
+        double start = 0, end = 1;
+        if (filtered) {
+            const double dz = line.toZ - line.fromZ;
+            if (dz == 0) {
+                if (line.fromZ < low || line.fromZ > high)
+                    continue;
+            } else {
+                const double a = (low - line.fromZ) / dz;
+                const double b = (high - line.fromZ) / dz;
+                start = qMax(0.0, qMin(a, b));
+                end = qMin(1.0, qMax(a, b));
+                if (start > end)
+                    continue;
+            }
+        }
+        auto &path = paths[line.color];
+        path.moveTo(line.from + (line.to - line.from) * start);
+        path.lineTo(line.from + (line.to - line.from) * end);
+    }
+    for (auto it = paths.cbegin(); it != paths.cend(); ++it) {
+        QPen pen(QColor::fromRgb(it.key()));
+        pen.setCosmetic(true);
+        m_geometry.push_back(m_scene.addPath(it.value(), pen));
+    }
+    m_geometryValid = true;
+    m_geometryFiltered = filtered;
+    m_geometryLow = low;
+    m_geometryHigh = high;
+}
 void MapView::setSnapshot(const Live::Snapshot &s, const QString &search, const QStringList &types,
-                          bool labels, bool showUntargetable) {
+                          bool labels, bool showUntargetable,
+                          bool heightFilter, double below, double above) {
     clearSpawns();
+    const double low = s.player.z - below, high = s.player.z + above;
+    rebuildGeometry(heightFilter, low, high);
     m_player = QPointF(-s.player.x, -s.player.y);
     for (const auto &spawn : s.spawns) {
         const bool player = spawn.id == s.player.id, target = spawn.id == s.target;
@@ -152,6 +192,8 @@ void MapView::setSnapshot(const Live::Snapshot &s, const QString &search, const 
         if (!player && !types.contains(spawn.type))
             continue;
         if (!player && !spawn.targetable && !showUntargetable)
+            continue;
+        if (!player && heightFilter && (spawn.z < low || spawn.z > high))
             continue;
         ++m_visibleSpawns;
         const QPointF point(-spawn.x, -spawn.y);
@@ -312,7 +354,12 @@ void LiveWindow::buildMenus() {
         queueSettings();
     });
     auto *view = menuBar()->addMenu("&View");
-    m_follow = view->addAction("Follow player");
+    m_follow = view->addAction("Follow player (Space)");
+    auto *resumeFollow = new QShortcut(QKeySequence(Qt::Key_Space), this);
+    connect(resumeFollow, &QShortcut::activated, this, [this] {
+        m_follow->setChecked(true);
+        m_map->centerPlayer();
+    });
     m_follow->setCheckable(true);
     m_follow->setChecked(QSettings().value("view/follow", true).toBool());
     m_map->follow = m_follow->isChecked();
@@ -354,6 +401,35 @@ void LiveWindow::buildMenus() {
         refreshMap();
         queueSettings();
     });
+    view->addSeparator();
+    auto *height = view->addMenu("Height filter");
+    m_heightFilter = height->addAction("Limit to player height");
+    m_heightFilter->setCheckable(true);
+    m_heightFilter->setChecked(QSettings().value("filters/height", false).toBool());
+    connect(m_heightFilter, &QAction::toggled, this, [this] {
+        refreshMap();
+        queueSettings();
+    });
+    auto addHeightDistance = [this, height](const QString &label, const QString &key,
+                                          double &distance) {
+        const double saved = QSettings().value(key, 15).toDouble();
+        distance = std::isfinite(saved) && saved >= 0 && saved <= 10000 ? saved : 15;
+        auto *action = height->addAction(QString("%1: %2...").arg(label).arg(distance));
+        double *value = &distance;
+        connect(action, &QAction::triggered, this, [this, action, label, value] {
+            bool ok;
+            const double selected = QInputDialog::getDouble(
+                this, "Height filter", label + " player (Z units):", *value, 0, 10000, 1, &ok);
+            if (ok) {
+                *value = selected;
+                action->setText(QString("%1: %2...").arg(label).arg(selected));
+                refreshMap();
+                queueSettings();
+            }
+        });
+    };
+    addHeightDistance("Below", "filters/heightBelow", m_heightBelow);
+    addHeightDistance("Above", "filters/heightAbove", m_heightAbove);
     auto *config = menuBar()->addMenu("&Configuration");
     config->addAction("Map folder...", this, [this] {
         auto dir = QFileDialog::getExistingDirectory(this, "EQ map folder", m_maps);
@@ -493,14 +569,19 @@ void LiveWindow::refreshMap() {
             types << a->text();
     m_map->setMap(m_maps, m_snapshot.zone);
     m_map->setSnapshot(m_snapshot, m_search, types, m_labels->isChecked(),
-                       m_untargetable->isChecked());
+                       m_untargetable->isChecked(), m_heightFilter->isChecked(),
+                       m_heightBelow, m_heightAbove);
     statusBar()->showMessage(
         QString("LIVE | %1 | %2 | %3 visible / %4 memory | %5")
             .arg(QString("%1 (L%2)").arg(m_snapshot.character).arg(m_snapshot.player.level),
                  m_snapshot.zoneLong.isEmpty() ? m_snapshot.zone : m_snapshot.zoneLong)
             .arg(m_map->visibleSpawns())
             .arg(m_snapshot.spawns.size())
-            .arg(m_map->mapStatus()));
+            .arg(m_map->mapStatus() +
+                 (m_heightFilter->isChecked()
+                      ? QString(" | Z %1 to %2").arg(m_snapshot.player.z - m_heightBelow, 0, 'f', 1)
+                            .arg(m_snapshot.player.z + m_heightAbove, 0, 'f', 1)
+                      : QString())));
 }
 
 void LiveWindow::queueSettings() { m_saveTimer.start(); }
@@ -515,6 +596,9 @@ void LiveWindow::saveSettings() {
         settings.setValue("view/centerX", center.x());
         settings.setValue("view/centerY", center.y());
     }
+    settings.setValue("filters/height", m_heightFilter->isChecked());
+    settings.setValue("filters/heightBelow", m_heightBelow);
+    settings.setValue("filters/heightAbove", m_heightAbove);
     settings.setValue("filters/names", m_labels->isChecked());
     settings.setValue("filters/untargetable", m_untargetable->isChecked());
     for (auto *action : m_types)

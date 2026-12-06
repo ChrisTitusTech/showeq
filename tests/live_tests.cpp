@@ -4,6 +4,7 @@
 #include <QDockWidget>
 #include <QFile>
 #include <QGraphicsEllipseItem>
+#include <QGraphicsPathItem>
 #include <QGraphicsScene>
 #include <QGraphicsSimpleTextItem>
 #include <QInputDialog>
@@ -164,6 +165,90 @@ class LiveTests : public QObject {
                 }
         }
         QVERIFY(dot && name && ring);
+    }
+    void heightFilterClipsMapAndSpawns() {
+        Fixture f;
+        auto s = f.snapshot(); // Player Z 30.
+        s.spawns[1].z = 46;
+        QTemporaryDir directory;
+        QFile file(directory.path() + "/testzone.txt");
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("L 0, 0, 30, 100, 0, 30, 255, 255, 255\n"
+                   "L 0, 20, 60, 100, 20, 60, 255, 255, 255\n"
+                   "L 0, 40, 0, 100, 40, 60, 255, 255, 255\n"
+                   "L 0, 60, 60, 100, 60, 0, 255, 255, 255\n");
+        file.close();
+        MapView map;
+        map.setMap(directory.path(), s.zone);
+        map.setSnapshot(s, "wolf", {"PC", "NPC"}, true, false, true, 15, 15);
+        QCOMPARE(map.visibleSpawns(), 1);
+        for (auto *item : map.scene()->items()) {
+            QVERIFY(!item->toolTip().contains("wolf"));
+            if (auto *geometry = dynamic_cast<QGraphicsPathItem *>(item)) {
+                const auto path = geometry->path();
+                QCOMPARE(path.elementCount(), 6);
+                QCOMPARE(path.elementAt(2).x, 25.0);
+                QCOMPARE(path.elementAt(3).x, 75.0);
+                QCOMPARE(path.elementAt(4).x, 25.0);
+                QCOMPARE(path.elementAt(5).x, 75.0);
+            }
+        }
+        s.spawns[1].z = 45; // Inclusive boundary.
+        map.setSnapshot(s, {}, {"PC", "NPC"}, false, false, true, 15, 15);
+        QCOMPARE(map.visibleSpawns(), 2);
+        s.player.z = 60; // Filter follows vertical movement even when panned.
+        map.follow = false;
+        map.setSnapshot(s, {}, {"PC", "NPC"}, false, false, true, 10, 10);
+        QCOMPARE(map.visibleSpawns(), 1);
+        for (auto *item : map.scene()->items())
+            if (auto *geometry = dynamic_cast<QGraphicsPathItem *>(item))
+                QVERIFY(geometry->path().boundingRect().top() >= 20);
+        map.setSnapshot(s, {}, {"PC", "NPC"}, false);
+        QCOMPARE(map.visibleSpawns(), 2);
+        for (auto *item : map.scene()->items())
+            if (auto *geometry = dynamic_cast<QGraphicsPathItem *>(item))
+                QCOMPARE(geometry->path().elementCount(), 8);
+    }
+    void spaceResumesFollowAndHeightSettingsPersist() {
+        Fixture f;
+        QTemporaryDir directory;
+        QSettings().setValue("view/follow", false);
+        {
+            LiveWindow window(f.p, QString(TEST_PROFILE), directory.path(), false);
+            window.show();
+            PollResult result;
+            result.snapshot = f.snapshot();
+            result.snapshot.pid = 123;
+            window.apply(result);
+            window.activateWindow();
+            window.map()->setFocus();
+            QCoreApplication::processEvents();
+            QVERIFY(!window.map()->follow);
+            QTest::keyClick(window.map(), Qt::Key_Space);
+            QTRY_VERIFY(window.map()->follow);
+            QTest::keyClick(window.map(), Qt::Key_Space);
+            QVERIFY(window.map()->follow); // Repeated Space keeps following.
+            auto *view = window.menuBar()->actions().at(3)->menu();
+            auto *height = view->actions().last()->menu();
+            QVERIFY(height);
+            height->actions().first()->trigger();
+            QTimer::singleShot(0, [] {
+                auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                dialog->setDoubleValue(12);
+                dialog->accept();
+            });
+            height->actions().at(1)->trigger();
+            window.close();
+            QVERIFY(QSettings().value("filters/height").toBool());
+            QCOMPARE(QSettings().value("filters/heightBelow").toDouble(), 12.0);
+            QCOMPARE(QSettings().value("filters/heightAbove").toDouble(), 15.0);
+        }
+        LiveWindow restored(f.p, QString(TEST_PROFILE), directory.path(), false);
+        auto *height = restored.menuBar()->actions().at(3)->menu()->actions().last()->menu();
+        QVERIFY(height->actions().first()->isChecked());
+        QVERIFY(height->actions().at(1)->text().contains("12"));
+        QVERIFY(height->actions().at(2)->text().contains("15"));
     }
     void buildMismatch() {
         Fixture f;

@@ -48,7 +48,9 @@ it does not change targets, move characters, or issue game commands.
 2. Open **ShowEQ Live** and select the character from **Characters**.
 3. Choose your EQ text-map folder under **Configuration > Map folder**.
 
-Drag to pan, scroll to zoom, and hover a spawn for details. Use **Search** to
+Drag to pan, scroll to zoom, press **Space** to resume following your player,
+and hover a spawn for details. **View > Height filter** optionally limits map
+lines and spawns by player height (initially 15 units above and below). Use **Search** to
 find names and **View** to toggle follow-player and spawn types. Mounts are
 **Other**; untargetable quest/controller entities are hidden by default.
 

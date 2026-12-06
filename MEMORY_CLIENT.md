@@ -47,7 +47,12 @@ The main window contains just a menu bar, map, and a single status line.
 - **View:** follow/center player, fit the whole map, toggle names and the
   NPC/PC/pet/corpse/other layers. Untargetable entities are hidden by default;
   enable **Untargetable / internal entities** only when needed. Home centers the player. Drag to pan and stop
-  following; the mouse wheel zooms.
+  following; **Space** resumes following and recenters the player (pressing it again
+  keeps follow enabled); the mouse wheel zooms. **View > Height filter** limits
+  both map lines and spawns to a band around the player's current Z. Enable
+  **Limit to player height** and set **Below** / **Above** independently. These
+  settings save automatically. Search and target rings respect the height filter;
+  the player always remains visible. The status line shows the active Z range.
 - **Configuration:** choose the map folder and an exact-build offset profile.
 - **Help:** display connection/profile details and the color key.
 
@@ -87,8 +92,28 @@ geometry from all four layers. Point-of-interest map labels and legacy ShowEQ
 
 EQ map-file X/Y values are already negated world coordinates; player and spawn
 positions are transformed to `(-X, -Y)` to align with them. All layers are drawn
-at present; there is no floor/Z filter. The player's raw 0..512 EQ heading is
+unless the optional height filter is enabled (off initially). Its initial range
+is 15 Z units below and 15 above the player, updating on every snapshot even
+while the view is panned. Sloping map segments are clipped at the band edges,
+so stairs crossing the band remain partially visible. The player's raw 0..512 EQ heading is
 converted to degrees and shown as an arrow.
+
+### Height defaults for Velketor's Labyrinth (`velketortwo`)
+
+Read-only inspection on December 6, 2026 found the selected character near
+Z 23.3. In the installed 2,607-line map, endpoints within 100 horizontal units
+of that position cluster at Z 15-20, -145 to -150, -180 to -185, and -220.
+The lower nearby passages are therefore about 35-40 units apart; the current
+ledge is much higher. Across the zone there are also horizontal geometry bands
+near Z 0, 20, 35-40, 60, 80, 100, and 120. These are map geometry elevations,
+not a guarantee of discrete walkable floors; ramps and uneven ledges vary.
+
+Start with **Below 15 / Above 15**. This includes the current ledge despite the
+few units between player Z and map Z, and excludes the nearby lower passages.
+Use 10 on either side when close stacked ledges overlap; increase to 25 for
+uneven terrain or stairs, accepting that adjacent levels may appear. Keep the
+filter off to see the full zone. No single tolerance isolates every floor in
+this map, so these values remain adjustable rather than inferred automatically.
 
 ## Offsets and updates
 
